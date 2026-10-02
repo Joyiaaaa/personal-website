@@ -1,0 +1,80 @@
+import { useEffect, useState } from "react";
+import { Mail, Phone, Translate } from "iconoir-react";
+
+const links = [
+  ["cover", "HOME"],
+  ["about", "ABOUT ME"],
+  ["works", "WORKS"],
+];
+
+const contacts = {
+  email: {
+    label: "EMAIL",
+    value: "yanjiayueyjy@126.com",
+    href: "mailto:yanjiayueyjy@126.com",
+  },
+  phone: {
+    label: "PHONE",
+    value: "15250474876",
+    href: "tel:15250474876",
+  },
+};
+
+export function SiteHeader({ locale, onToggleLocale }) {
+  const [compact, setCompact] = useState(false);
+  const [openContact, setOpenContact] = useState(null);
+
+  useEffect(() => {
+    const update = () => setCompact(window.scrollY > 40);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
+
+  return (
+    <header className={`site-header${compact ? " is-compact" : ""}`}>
+      <a className="brand" href="#cover" aria-label="返回封面">
+        <span>Yan</span>
+        <span>Jiayue</span>
+      </a>
+      <nav aria-label="主导航">
+        {links.map(([id, label]) => (
+          <a key={id} href={`#${id}`}>{label}</a>
+        ))}
+      </nav>
+      <div className="contact-actions" aria-label="联系方式">
+        <button
+          type="button"
+          aria-label="显示邮箱"
+          aria-expanded={openContact === "email"}
+          onClick={() => setOpenContact((current) => current === "email" ? null : "email")}
+        >
+          <Mail aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label="显示电话"
+          aria-expanded={openContact === "phone"}
+          onClick={() => setOpenContact((current) => current === "phone" ? null : "phone")}
+        >
+          <Phone aria-hidden="true" />
+        </button>
+        <button
+          className="language-toggle"
+          type="button"
+          aria-label={locale === "zh" ? "Switch to English" : "切换为中文"}
+          title={locale === "zh" ? "English" : "中文"}
+          onClick={onToggleLocale}
+        >
+          <Translate aria-hidden="true" />
+        </button>
+        {openContact && (
+          <div className="contact-popover" role="status">
+            <span>{contacts[openContact].label}</span>
+            <a href={contacts[openContact].href}>{contacts[openContact].value}</a>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}
