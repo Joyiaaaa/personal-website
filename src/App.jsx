@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CursorTrail } from "./components/CursorTrail";
+import { CoverDecorations } from "./components/CoverDecorations";
 import { FloatingArchive } from "./components/FloatingArchive";
 import { Lightbox } from "./components/Lightbox";
 import { SiteHeader } from "./components/SiteHeader";
@@ -7,7 +8,7 @@ import { allWorks } from "./data";
 
 export function App() {
   const [activeWork, setActiveWork] = useState(null);
-  const [locale, setLocale] = useState("zh");
+  const [locale, setLocale] = useState("en");
   const [showArchiveMessage, setShowArchiveMessage] = useState(false);
   const isEnglish = locale === "en";
 
@@ -58,6 +59,7 @@ export function App() {
           <div className="cover-visual" aria-hidden="true">
             <img className="cover-background" src="/photos/21-algarve-rocks.jpg" alt="" />
           </div>
+          <CoverDecorations />
           <button
             className={`cover-copy${showArchiveMessage ? " is-message" : ""}`}
             type="button"

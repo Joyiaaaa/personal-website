@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Mail, Phone, Translate } from "iconoir-react";
+import { Mail, Phone } from "iconoir-react";
 
 const links = [
   ["cover", "HOME"],
@@ -66,7 +66,9 @@ export function SiteHeader({ locale, onToggleLocale }) {
           title={locale === "zh" ? "English" : "中文"}
           onClick={onToggleLocale}
         >
-          <Translate aria-hidden="true" />
+          <span className={locale === "zh" ? "is-active" : ""}>中文</span>
+          <span className="language-divider" aria-hidden="true">｜</span>
+          <span className={locale === "en" ? "is-active" : ""}>En</span>
         </button>
         {openContact && (
           <div className="contact-popover" role="status">

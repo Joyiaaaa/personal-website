@@ -37,6 +37,11 @@ img { display: block; max-width: 100%; }
 .contact-actions { position: relative; justify-self: end; display: flex; align-items: center; gap: 12px; }
 .contact-actions button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; color: var(--ink); background: transparent; cursor: pointer; }
 .contact-actions button svg { width: 22px; height: 22px; stroke-width: 1.5; }
+.contact-actions .language-toggle { display: flex; width: auto; min-width: 60px; padding-inline: 2px; color: var(--muted); font-size: 10px; font-weight: 400; letter-spacing: 0.02em; white-space: nowrap; }
+.language-toggle .is-active { color: var(--ink); }
+.language-toggle .language-divider { margin-inline: 1px; color: #aaa; }
+.contact-actions .language-toggle:hover span,
+.contact-actions .language-toggle:focus-visible span { color: var(--red); }
 .contact-actions button:hover,
 .contact-actions button:focus-visible { color: var(--red); outline: none; }
 .contact-popover { position: absolute; top: calc(100% + 13px); right: 0; display: grid; gap: 5px; width: 170px; padding: 13px 15px; border: 1px solid var(--line); background: #fff; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07); }
@@ -47,19 +52,21 @@ img { display: block; max-width: 100%; }
 
 .cover { position: relative; min-height: 100svh; overflow: hidden; background: #d4d8d8; }
 .cover-visual { position: absolute; inset: -3px; overflow: hidden; }
-.cover-background { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 52%; filter: blur(0.8px); transform: scale(1.005); }
+.cover-background { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 52%; filter: none; transform: scale(1.005); }
 .cover::after { content: ""; position: absolute; z-index: 1; inset: 0; background: rgba(255, 255, 255, 0.1); pointer-events: none; }
-.cover-copy { position: absolute; z-index: 2; top: 57%; left: 50%; display: grid; place-items: center; width: min(80%, 520px); min-height: 62px; padding: 0; border: 0; color: var(--ink); background: transparent; text-align: center; transform: translate(-50%, -50%); cursor: pointer; }
+.cover-copy { position: absolute; z-index: 4; top: 57%; left: 50%; display: grid; place-items: center; width: min(80%, 520px); min-height: 62px; padding: 0; border: 0; color: var(--ink); background: transparent; text-align: center; transform: translate(-50%, -50%); cursor: pointer; }
 .cover-copy:focus-visible { outline: 1px solid currentColor; outline-offset: 10px; }
 .cover-identity,
-.cover-message { grid-area: 1 / 1; transition: opacity 420ms ease, transform 520ms cubic-bezier(.2,.75,.25,1); }
+.cover-message { grid-area: 1 / 1; pointer-events: none; transition: opacity 420ms ease, transform 520ms cubic-bezier(.2,.75,.25,1); }
 .cover-identity { opacity: 1; transform: translateY(0); }
 .cover-copy.is-message .cover-identity { opacity: 0; transform: translateY(-7px); }
 .cover-message { display: grid; gap: 3px; font-family: "Times New Roman", "Songti SC", "Noto Serif CJK SC", serif; font-size: clamp(17px, 1.4vw, 21px); font-style: italic; font-weight: 400; line-height: 1.35; letter-spacing: 0.01em; opacity: 0; transform: translateY(7px); }
 .cover-copy.is-message .cover-message { opacity: 1; transform: translateY(0); }
 .cover h1 { margin: 0; font-family: "Helvetica Neue", "Avenir Next", Arial, sans-serif; font-size: clamp(24px, 2vw, 29px); font-weight: 300; line-height: 0.95; letter-spacing: 0.055em; }
 .cover-identity > span { display: block; margin-top: 14px; font-size: 8px; letter-spacing: 0.17em; }
-.cover-enter { position: absolute; z-index: 2; left: 50%; bottom: 24px; padding-bottom: 6px; border-bottom: 1px solid currentColor; font-size: 8px; letter-spacing: 0.18em; transform: translateX(-50%); }
+.cover-enter { position: absolute; z-index: 4; left: 50%; bottom: 24px; padding-bottom: 6px; border-bottom: 1px solid currentColor; font-size: 8px; letter-spacing: 0.18em; transform: translateX(-50%); }
+
+.cover-decorations { position: absolute; z-index: 3; top: 76px; right: 0; bottom: 0; left: 0; width: 100%; height: calc(100% - 76px); pointer-events: auto; touch-action: pan-y; }
 .section-pad { padding: 88px clamp(28px, 6.5vw, 104px); }
 .archive-label { display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 8px; letter-spacing: 0.18em; }
 
@@ -91,12 +98,13 @@ img { display: block; max-width: 100%; }
 .random-work:focus-visible .random-image img { filter: saturate(1.06); transform: scale(1.018); box-shadow: 0 20px 56px rgba(0, 0, 0, 0.13); }
 .random-hint { position: absolute; left: 50%; bottom: 18px; margin: 0; color: var(--muted); font-size: 7px; letter-spacing: 0.18em; transform: translateX(-50%); }
 .lightbox { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 58px 7vw; background: rgba(255, 255, 255, 0.96); color: var(--ink); backdrop-filter: blur(16px); animation: lightbox-in 240ms ease both; }
-.lightbox figure { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 36px; align-items: end; width: min(1180px, 100%); margin: 0; }
+.lightbox figure { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 32px; align-items: end; width: min(1180px, 100%); margin: 0; }
 .lightbox figure img { width: 100%; max-height: 78vh; object-fit: contain; }
 .lightbox figcaption span,
 .lightbox figcaption small { display: block; color: var(--muted); font-size: 8px; letter-spacing: 0.12em; }
 .lightbox figcaption small + p { margin-top: 28px; }
-.lightbox figcaption p { margin: 22px 0; font-family: "Times New Roman", "Songti SC", "Noto Serif CJK SC", serif; font-size: 20px; font-weight: 400; line-height: 1.65; }
+.lightbox figcaption p { margin: 22px 0; font-family: "Times New Roman", "Songti SC", "Noto Serif CJK SC", serif; font-size: 20px; font-style: italic; font-weight: 400; line-height: 1.65; }
+.lightbox figcaption p[lang="zh-CN"] { width: fit-content; max-width: 100%; font-style: normal; line-break: strict; text-wrap: balance; transform: skewX(-8deg); transform-origin: left center; }
 .lightbox-close,
 .lightbox-actions button { border: 0; color: var(--ink); background: transparent; cursor: pointer; font-size: 9px; letter-spacing: 0.12em; }
 .lightbox-close { position: absolute; top: 24px; right: 30px; }
@@ -144,9 +152,11 @@ img { display: block; max-width: 100%; }
   .contact-actions { gap: 4px; }
   .contact-actions button { width: 28px; height: 28px; }
   .contact-actions button svg { width: 19px; height: 19px; }
+  .contact-actions .language-toggle { min-width: 54px; font-size: 9px; }
   .cover h1 { font-size: 24px; }
   .cover-identity > span { font-size: 7px; line-height: 1.6; }
   .cover-message { font-size: 17px; }
+  .cover-decorations { top: 70px; height: calc(100% - 70px); }
   .about { display: block; min-height: auto; padding-top: 104px; padding-bottom: 94px; }
   .about-layout { grid-template-columns: 1fr; gap: 46px; }
   .about-photo { width: min(88%, 380px); }

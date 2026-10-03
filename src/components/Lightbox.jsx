@@ -31,7 +31,7 @@ export function Lightbox({ works, activeIndex, onClose, onStep, locale }) {
         <figcaption>
           <span>{String(activeIndex + 1).padStart(2, "0")} / {String(works.length).padStart(2, "0")}</span>
           <small>{isEnglish ? work.chapterEn : work.chapter}</small>
-          <p>{isEnglish ? work.captionEn : work.caption}</p>
+          <p lang={isEnglish ? "en" : "zh-CN"}>{isEnglish ? work.captionEn : work.caption}</p>
           <small>{work.place}</small>
         </figcaption>
       </figure>
