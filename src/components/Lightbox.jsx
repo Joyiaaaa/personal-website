@@ -21,6 +21,8 @@ export function Lightbox({ works, activeIndex, onClose, onStep, locale }) {
 
   if (!work) return null;
 
+  const place = isEnglish ? work.place : (work.placeZh ?? work.place);
+
   return (
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={isEnglish ? "Expanded photograph" : "作品大图"} onClick={(event) => {
       if (event.target === event.currentTarget) onClose();
@@ -32,7 +34,7 @@ export function Lightbox({ works, activeIndex, onClose, onStep, locale }) {
           <span>{String(activeIndex + 1).padStart(2, "0")} / {String(works.length).padStart(2, "0")}</span>
           <small>{isEnglish ? work.chapterEn : work.chapter}</small>
           <p lang={isEnglish ? "en" : "zh-CN"}>{isEnglish ? work.captionEn : work.caption}</p>
-          <small>{work.place}</small>
+          <small>{place}</small>
         </figcaption>
       </figure>
       <div className="lightbox-actions">

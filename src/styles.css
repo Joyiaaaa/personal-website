@@ -26,9 +26,33 @@ img { display: block; max-width: 100%; }
 
 .site-header { position: fixed; z-index: 20; top: 0; left: 0; width: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 20px clamp(28px, 6vw, 92px); background: rgba(255, 255, 255, 0.96); transition: padding 240ms ease, box-shadow 240ms ease; }
 .site-header.is-compact { padding-block: 12px; box-shadow: 0 1px 0 var(--line); backdrop-filter: blur(12px); }
-.brand { justify-self: start; display: flex; flex-direction: column; font-family: "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive; font-size: 30px; font-weight: 500; line-height: 0.72; letter-spacing: 0.025em; transform: rotate(-1deg); }
-.brand span { display: block; }
-.brand span + span { margin-left: 13px; }
+.brand { display: grid; align-items: center; justify-self: start; width: 104px; min-height: 55px; }
+.brand img { width: 100%; height: auto; }
+
+.handwriting-filter { position: absolute; }
+.handwriting { display: block; position: relative; overflow: hidden; aspect-ratio: var(--crop-width) / var(--crop-height); }
+.handwriting img {
+  position: absolute;
+  width: calc(100% * 2360 / var(--crop-width));
+  max-width: none;
+  height: auto;
+  left: calc(-100% * var(--crop-left) / var(--crop-width));
+  top: calc(-100% * var(--crop-top) / var(--crop-height));
+  filter: url(#black-handwriting);
+}
+/* Crop the About Me lettering from Jiayue's original handwriting sheet. */
+.handwriting-about {
+  --crop-left: 1008;
+  --crop-top: 1027;
+  --crop-width: 1134;
+  --crop-height: 365;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 97%;
+  transform: translate(-50%, -50%) rotate(9deg);
+}
+.handwriting-about img { filter: url(#black-handwriting) drop-shadow(0 0 0.45px rgb(0 0 0 / 55%)); }
+
 .site-header nav { display: flex; justify-self: center; gap: clamp(32px, 5vw, 78px); }
 .site-header nav a { position: relative; padding-block: 4px; font-size: 10px; letter-spacing: 0.1em; }
 .site-header nav a::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--red); transform: scaleX(0); transform-origin: right; transition: transform 220ms ease; }
@@ -68,14 +92,14 @@ img { display: block; max-width: 100%; }
 
 .cover-decorations { position: absolute; z-index: 3; top: 76px; right: 0; bottom: 0; left: 0; width: 100%; height: calc(100% - 76px); pointer-events: auto; touch-action: pan-y; }
 .section-pad { padding: 88px clamp(28px, 6.5vw, 104px); }
-.archive-label { display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 8px; letter-spacing: 0.18em; }
+.archive-label { padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 8px; letter-spacing: 0.18em; }
 
 .about { position: relative; display: grid; align-items: center; min-height: 100svh; overflow: hidden; background: #fff; }
 .about-layout { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(300px, 330px) minmax(340px, 390px); justify-content: center; gap: clamp(60px, 6vw, 82px); align-items: center; width: min(840px, 100%); margin: auto; }
 .about-photo { width: 100%; margin: 0; overflow: hidden; }
 .about-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 31% center; transform: scale(1.2) translate(7%, -6%); transform-origin: center; }
 .about-copy { align-self: center; max-width: 390px; }
-.about-copy h2 { margin: 0 0 46px; font-family: "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive; font-size: clamp(42px, 4vw, 54px); font-weight: 500; line-height: 0.9; letter-spacing: 0.06em; transform: rotate(-1deg); }
+.about-heading { position: relative; width: min(100%, 280px); aspect-ratio: 1170 / 270; margin: 0 0 26px; }
 .about-copy > p { margin: 0; font-family: var(--sans); font-size: clamp(12px, 0.9vw, 13px); line-height: 1.82; letter-spacing: 0.01em; }
 .about-copy > p + p { margin-top: 20px; }
 .education-note { display: grid; gap: 14px; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -96,7 +120,7 @@ img { display: block; max-width: 100%; }
 .random-image img { width: auto; max-width: 100%; height: auto; max-height: min(62vh, 620px); object-fit: contain; box-shadow: 0 14px 46px rgba(0, 0, 0, 0.08); transition: filter 180ms ease, transform 220ms ease, box-shadow 220ms ease; }
 .random-work:hover .random-image img,
 .random-work:focus-visible .random-image img { filter: saturate(1.06); transform: scale(1.018); box-shadow: 0 20px 56px rgba(0, 0, 0, 0.13); }
-.random-hint { position: absolute; left: 50%; bottom: 18px; margin: 0; color: var(--muted); font-size: 7px; letter-spacing: 0.18em; transform: translateX(-50%); }
+.archive-hint { position: absolute; inset-inline: 0; bottom: 18px; margin: 0; color: var(--muted); font-size: 8px; letter-spacing: 0.18em; text-align: center; pointer-events: none; }
 .lightbox { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 58px 7vw; background: rgba(255, 255, 255, 0.96); color: var(--ink); backdrop-filter: blur(16px); animation: lightbox-in 240ms ease both; }
 .lightbox figure { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 32px; align-items: end; width: min(1180px, 100%); margin: 0; }
 .lightbox figure img { width: 100%; max-height: 78vh; object-fit: contain; }
@@ -126,13 +150,13 @@ img { display: block; max-width: 100%; }
 @media (max-width: 900px) {
   .site-header { padding: 18px 24px; }
   .site-header.is-compact { padding-block: 11px; }
-  .brand { font-size: 26px; }
+  .brand { width: 94px; min-height: 50px; }
   .site-header nav { gap: 24px; }
   .cover h1 { font-size: 27px; }
   .section-pad { padding: 76px 24px; }
   .about { min-height: 100svh; }
   .about-layout { grid-template-columns: minmax(280px, 320px) minmax(330px, 380px); justify-content: center; gap: 48px; width: min(748px, 100%); }
-  .about-copy h2 { margin-bottom: 38px; font-size: 46px; }
+  .about-heading { margin-bottom: 24px; }
   .about-copy > p { font-size: 13px; line-height: 1.75; }
   .archive { padding-inline: 20px; }
   .random-work { width: min(58vw, 520px); }
@@ -144,7 +168,7 @@ img { display: block; max-width: 100%; }
 
 @media (max-width: 560px) {
   .site-header { grid-template-columns: auto 1fr auto; padding-inline: 18px; }
-  .brand { font-size: 22px; }
+  .brand { width: 82px; min-height: 43px; }
   .site-header nav { justify-self: end; gap: 16px; margin-right: 12px; }
   .site-header nav a:first-child,
   .site-header nav a:last-child { display: none; }
@@ -161,12 +185,11 @@ img { display: block; max-width: 100%; }
   .about-layout { grid-template-columns: 1fr; gap: 46px; }
   .about-photo { width: min(88%, 380px); }
   .about-copy { max-width: none; }
-  .about-copy h2 { margin-bottom: 32px; font-size: 42px; }
+  .about-heading { width: min(100%, 245px); }
   .about-copy > p { font-size: 15px; line-height: 1.9; }
   .education-note { margin-top: 28px; }
-  .archive-label span:last-child { display: none; }
   .random-stage { height: calc(100svh - 112px); min-height: 560px; }
   .random-work { width: min(82vw, 430px); height: 62vh; }
   .random-image img { max-height: 58vh; }
-  .random-hint { bottom: 10px; }
+  .archive-hint { bottom: 10px; }
 }

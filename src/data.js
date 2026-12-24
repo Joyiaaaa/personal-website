@@ -1,3 +1,5 @@
+import { decemberWorks } from "./decemberWorks.js";
+
 export const chapters = [
   {
     id: "distance",
@@ -7,9 +9,6 @@ export const chapters = [
     note: "光线把地形拉远，人被放进风景里重新测量。",
     works: [
       { src: "/photos/01-highland.jpg", alt: "丽江云雾下的高地山路", altEn: "A highland road beneath the clouds in Lijiang", caption: "山路把人群缩成散落的逗号。", captionEn: "The mountain road turns the crowd into scattered commas.", place: "Lijiang" },
-      { src: "/photos/02-florence-dusk.jpg", alt: "黄昏中的佛罗伦萨城市天际线", altEn: "The Florence skyline at dusk", caption: "黄昏替城市换了一次呼吸。", captionEn: "Dusk gives the city a different breath.", place: "Firenze" },
-      { src: "/photos/03-vienna-overlook.jpg", alt: "一个人俯瞰湖畔城市", altEn: "A solitary figure overlooking Vienna", caption: "一个人站在风景面前，和世界各想各的。", captionEn: "A person stands before the view, each lost in separate thoughts.", place: "Vienna" },
-      { src: "/photos/05-lake-statue.jpg", alt: "湖畔的雕像和远山", altEn: "A lakeside statue with mountains in the distance", caption: "雕像望着湖，像在等一封很慢的信。", captionEn: "The statue watches the lake, as if waiting for a very slow letter.", place: "Lago" },
     ],
   },
   {
@@ -19,10 +18,7 @@ export const chapters = [
     english: "The city performs",
     note: "日常只需要一点偶然，就会开始自己表演。",
     works: [
-      { src: "/photos/04-lisbon-bubbles.jpg", alt: "广场上追逐泡泡的孩子", altEn: "Children chasing bubbles in a Lisbon square", caption: "泡泡升空，广场临时变成剧场。", captionEn: "The bubbles rise, and the square briefly becomes a stage.", place: "Lisboa" },
       { src: "/photos/06-guards.jpg", alt: "哥本哈根建筑入口的两名卫兵", altEn: "Two guards at the entrance of a building in Copenhagen", caption: "两个人站得笔直，时间从旁边经过。", captionEn: "They stand perfectly still while time passes beside them.", place: "Copenhagen" },
-      { src: "/photos/07-venice-canal.jpg", alt: "威尼斯水巷里的蓝色小船", altEn: "A blue boat in a narrow Venetian canal", caption: "水巷拐了个弯，故事就跟了进去。", captionEn: "The canal turns a corner, and the story follows.", place: "Venezia" },
-      { src: "/photos/08-green-light.jpg", alt: "热那亚街头的绿灯与云", altEn: "A green traffic light beneath clouds in Genoa", caption: "绿灯亮起，云还没有决定往哪边走。", captionEn: "The light turns green while the clouds are still deciding where to go.", place: "Genova" },
     ],
   },
   {
@@ -32,7 +28,6 @@ export const chapters = [
     english: "After the light",
     note: "当天色暗下来，颜色和声音开始慢一拍。",
     works: [
-      { src: "/photos/09-amber-glass.jpg", alt: "巴塞罗那圣家堂内部的彩色光影", altEn: "Colored light inside Barcelona's Sagrada Família", caption: "光穿过玻璃，留下了一点橘色的犹豫。", captionEn: "Light passes through the glass, leaving behind a trace of amber hesitation.", place: "Barcelona · Sagrada Família" },
       { src: "/photos/10-beach-bird.jpg", alt: "波尔蒂芒海滩上的孩子、飞鸟与海浪", altEn: "Children, a bird, and waves on a beach in Portimão", caption: "海浪退场前，先把笑声留在岸边。", captionEn: "Before retreating, the waves leave the laughter on the shore.", place: "Portimão" },
       { src: "/photos/11-rainy-blue.jpg", alt: "雨夜中的街道与路灯", altEn: "A street and lamplight on a rainy night", caption: "雨夜把城市冲洗成另一种蓝。", captionEn: "The rainy night washes the city into another shade of blue.", place: "Zürich" },
       { src: "/photos/12-waterfront-night.jpg", alt: "蓝调夜色中的水岸灯火", altEn: "Waterfront lights in the blue hour", caption: "灯火掉进水里，晚归的人便有了方向。", captionEn: "Lights fall into the water and guide those returning late.", place: "Zürich" },
@@ -45,31 +40,77 @@ export const chapters = [
     english: "Found along the way",
     note: "旅途中没有被安排的瞬间，反而最先留下来。",
     works: [
+      ...decemberWorks,
       { src: "/photos/13-como-red-house.jpg?v=20261001-1847", alt: "湖边红房子、树影与远山", altEn: "A red lakeside house, tree shadows, and distant mountains", caption: "红房子靠在山脚，湖水把夏天推回岸边。", captionEn: "The red house rests at the foot of the mountain as the lake carries summer back to shore.", place: "Lago di Como" },
-      { src: "/photos/14-como-garden.jpg?v=20261001-1847", alt: "湖岸花木、别墅与群山", altEn: "Lakeside flowers, villas, and mountains", caption: "花与柏树沿岸排开，像一封写给湖面的长信。", captionEn: "Flowers and cypress trees line the shore like a long letter written to the lake.", place: "Lago di Como" },
       { src: "/photos/15-liguria-beach-couple.jpg?v=20261001-1847", alt: "卵石海滩上晒太阳的老年夫妇", altEn: "An older couple sunbathing on a pebble beach", caption: "海浪忙着抵达，他们只负责晒太阳。", captionEn: "The waves keep arriving; all they have to do is lie in the sun.", place: "Genova" },
-      { src: "/photos/16-milan-traffic-lights.jpg?v=20261001-1847", alt: "树荫与轨道之间的红绿灯", altEn: "Traffic lights between trees and tram tracks", caption: "红灯停住脚步，绿意继续向前。", captionEn: "The red light stops the footsteps while the greenery keeps moving forward.", place: "Milano" },
       { src: "/photos/17-rodin-thinker.jpg?v=20261001-1847", alt: "罗丹博物馆花园里的思想者雕像", altEn: "The Thinker in the garden of the Musée Rodin", caption: "沉思被树篱围住，问题仍然通向天空。", captionEn: "Thought is enclosed by hedges, but the question still opens onto the sky.", place: "Paris · Musée Rodin" },
       { src: "/photos/18-rodin-garden.jpg?v=20261001-1847", alt: "罗丹博物馆花园、建筑与雕塑", altEn: "The garden, building, and sculpture at the Musée Rodin", caption: "花园把建筑摆正，雕塑偏要打破对称。", captionEn: "The garden sets the building straight; the sculpture insists on breaking the symmetry.", place: "Paris · Musée Rodin" },
-      { src: "/photos/19-montmartre-view.jpg?v=20261001-1847", alt: "树枝之间的巴黎城市远景", altEn: "A view of Paris framed by branches", caption: "树枝替城市画了一只取景框。", captionEn: "The branches draw a viewfinder around the city.", place: "Paris · Montmartre" },
       { src: "/photos/20-lisbon-bubbles.jpg?v=20261001-1847", alt: "里斯本广场上围着泡泡艺人的孩子", altEn: "Children gathered around a bubble performer in Lisbon", caption: "一根细杆，把整个广场吹进了童年。", captionEn: "With one slender wand, the whole square is blown back into childhood.", place: "Lisboa" },
       { src: "/photos/21-algarve-rocks.jpg?v=20261001-1847", alt: "波尔蒂芒海滩高耸岩壁间的行人", altEn: "Walkers between towering cliffs on a beach in Portimão", caption: "岩壁让出一条缝，阳光刚好从那里经过。", captionEn: "The cliffs leave a narrow opening, just wide enough for the sunlight to pass through.", place: "Portimão" },
       { src: "/photos/22-restaurant-cat.jpg?v=20261001-1847", alt: "餐厅桌椅之间散步的猫", altEn: "A cat walking between tables and chairs in a restaurant", caption: "午餐还没上桌，巡视已经开始。", captionEn: "Lunch has not arrived, but the inspection has already begun.", place: "Portimão" },
       { src: "/photos/23-genova-rail-bridge.jpg?v=20261001-1847", alt: "蓝天下的铁路桥、路灯与云", altEn: "A railway bridge, streetlights, and clouds beneath a blue sky", caption: "桥、灯和云，在蓝色里各占一层。", captionEn: "Bridge, lamps, and clouds each take a layer of the blue.", place: "Genova" },
       { src: "/photos/24-liguria-sea-street.jpg?v=20261001-1847", alt: "索里通向大海的坡道、松树与红色汽车", altEn: "A sloping street, pine trees, and a red car by the sea in Sori", caption: "坡道一路向海，红色小车先抵达。", captionEn: "The road slopes toward the sea; the little red car arrives first.", place: "Sori" },
-      { src: "/photos/25-genova-park.jpg?v=20261001-1847", alt: "城市公园长椅上的独坐者", altEn: "A solitary person sitting on a bench in a city park", caption: "一个人坐下以后，草地忽然显得更大。", captionEn: "Once someone sits down, the lawn suddenly seems much larger.", place: "Genova" },
-      { src: "/photos/26-genova-golden-building.jpg?v=20261001-1847", alt: "树影之间被夕阳照亮的建筑", altEn: "A building lit by sunset between the trees", caption: "黄昏替建筑点亮了一小块金色。", captionEn: "Dusk lights a small patch of gold on the building.", place: "Genova" },
       { src: "/photos/27-paris-fountain.jpg?v=20261001-1847", alt: "巴黎历史喷泉与停在台阶上的鸽子", altEn: "A historic Paris fountain with pigeons on its steps", caption: "鸽子占领喷泉，历史只好暂时退后。", captionEn: "The pigeons occupy the fountain, and history steps aside for a moment.", place: "Paris" },
       { src: "/photos/28-zurich-grossmunster.jpg?v=20261001-1847", alt: "苏黎世屋顶与大教堂双塔", altEn: "Zurich rooftops and the twin towers of the Grossmünster", caption: "双塔站在云前，城市把屋顶一层层展开。", captionEn: "The twin towers stand before the clouds as the city unfolds its rooftops layer by layer.", place: "Zürich" },
       { src: "/photos/29-vienna-phone-booth.jpg", alt: "贴满贴纸与涂鸦的红色电话亭", altEn: "A red phone booth covered in stickers and graffiti", caption: "贴纸一层层覆盖上去，电话亭开始替街道保存口音。", captionEn: "Stickers gather layer by layer until the phone booth begins preserving the street's many accents.", place: "Vienna" },
       { src: "/photos/30-lisbon-color-houses.jpg?v=20261002-fixed", alt: "蓝天下树林后方的彩色房屋", altEn: "Colorful houses rising behind trees beneath a blue sky", caption: "彩色房子站在树后，把正午晒得更亮。", captionEn: "The colorful houses rise behind the trees, making noon look even brighter.", place: "Lisboa" },
-      { src: "/photos/31-nice-fountain.jpg", alt: "尼斯广场上的太阳神喷泉与雕像", altEn: "The Fountain of the Sun and its statues in a square in Nice", caption: "喷泉把雕像举高，广场的喧闹绕着水花转圈。", captionEn: "The fountain lifts the statue above the square while the noise circles through the spray.", place: "Nice · Fontaine du Soleil" },
       { src: "/photos/32-lijiang-meadow.jpg", alt: "云雾雪山下的草地、房屋与行人", altEn: "A meadow, houses, and walkers beneath cloud-covered mountains", caption: "雪山把云留在肩头，草地把路慢慢铺开。", captionEn: "The mountains hold the clouds on their shoulders as the meadow slowly unfolds the road.", place: "Lijiang" },
       { src: "/photos/33-macau-street.jpg", alt: "澳门老城区高楼之间的街道与车辆", altEn: "Cars on a street between tall residential buildings in old Macau", caption: "楼房向街道挤近，只给天空留下一条窄缝。", captionEn: "The buildings press toward the street, leaving only a narrow strip of sky.", place: "Macau" },
     ],
   },
 ];
 
-export const allWorks = chapters.flatMap((chapter) =>
-  chapter.works.map((work) => ({ ...work, chapter: chapter.title, chapterEn: chapter.english })),
-);
+const placesZh = {
+  Amsterdam: "阿姆斯特丹",
+  Barcelona: "巴塞罗那",
+  Budapest: "布达佩斯",
+  Copenhagen: "哥本哈根",
+  Genova: "热那亚",
+  Hangzhou: "杭州",
+  "Lago di Como": "科莫湖",
+  Lijiang: "丽江",
+  Lisboa: "里斯本",
+  Lugano: "卢加诺",
+  Macau: "澳门",
+  Milano: "米兰",
+  Paris: "巴黎",
+  "Paris · Montmartre": "巴黎 · 蒙马特",
+  "Paris · Musée Rodin": "巴黎 · 罗丹博物馆",
+  "Portimão": "波尔蒂芒",
+  Seoul: "首尔",
+  Sori: "索里",
+  "St. Moritz": "圣莫里茨",
+  Stockholm: "斯德哥尔摩",
+  Torino: "都灵",
+  Vienna: "维也纳",
+  "Zürich": "苏黎世",
+};
+
+const worksById = new Map(chapters.flatMap((chapter) =>
+  chapter.works.map((work) => ({
+    ...work,
+    chapter: chapter.title,
+    chapterEn: chapter.english,
+    placeZh: placesZh[work.place],
+  })),
+).map((work) => [work.src.split("/").at(-1).split(".")[0], work]));
+
+// Keep these numbers stable while Jiayue reviews locations in the lightbox.
+const lightboxOrder = [
+  "20-lisbon-bubbles", "15-liguria-beach-couple", "december-02", "december-26", "11-rainy-blue",
+  "december-22", "december-30", "22-restaurant-cat", "december-03", "13-como-red-house", "december-11",
+  "december-04", "12-waterfront-night", "december-20", "december-25", "06-guards", "december-32", "december-39",
+  "18-rodin-garden", "december-33", "december-36", "32-lijiang-meadow", "december-28", "december-19",
+  "27-paris-fountain", "december-15", "01-highland", "december-09", "december-01", "december-38", "28-zurich-grossmunster",
+  "december-27", "december-08", "10-beach-bird", "december-10", "23-genova-rail-bridge", "december-31",
+  "december-17", "21-algarve-rocks", "december-07", "december-40", "17-rodin-thinker", "december-16",
+  "29-vienna-phone-booth", "december-13", "december-05", "december-21",
+  "33-macau-street", "december-23", "24-liguria-sea-street", "december-35", "december-29",
+  "december-06", "december-37", "december-18", "30-lisbon-color-houses", "december-24", "december-12",
+];
+
+const orderedIds = new Set(lightboxOrder);
+export const allWorks = [
+  ...lightboxOrder.map((id) => worksById.get(id)).filter(Boolean),
+  ...Array.from(worksById, ([id, work]) => (orderedIds.has(id) ? null : work)).filter(Boolean),
+];

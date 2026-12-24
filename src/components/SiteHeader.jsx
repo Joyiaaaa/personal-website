@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Mail, Phone } from "iconoir-react";
 
 const links = [
-  ["cover", "HOME"],
-  ["about", "ABOUT ME"],
-  ["works", "WORKS"],
+  ["cover", { zh: "首页", en: "HOME" }],
+  ["about", { zh: "关于我", en: "ABOUT ME" }],
+  ["works", { zh: "作品", en: "WORKS" }],
 ];
 
 const contacts = {
@@ -33,13 +33,12 @@ export function SiteHeader({ locale, onToggleLocale }) {
 
   return (
     <header className={`site-header${compact ? " is-compact" : ""}`}>
-      <a className="brand" href="#cover" aria-label="返回封面">
-        <span>Yan</span>
-        <span>Jiayue</span>
+      <a className="brand" href="#cover" aria-label="Yan Jiayue · 返回封面">
+        <img src="/assets/yan-jiayue-signature.png" alt="" width="560" height="275" />
       </a>
-      <nav aria-label="主导航">
-        {links.map(([id, label]) => (
-          <a key={id} href={`#${id}`}>{label}</a>
+      <nav aria-label={locale === "en" ? "Main navigation" : "主导航"}>
+        {links.map(([id, labels]) => (
+          <a key={id} href={`#${id}`}>{labels[locale]}</a>
         ))}
       </nav>
       <div className="contact-actions" aria-label="联系方式">

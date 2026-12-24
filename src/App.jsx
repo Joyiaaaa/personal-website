@@ -8,7 +8,7 @@ import { allWorks } from "./data";
 
 export function App() {
   const [activeWork, setActiveWork] = useState(null);
-  const [locale, setLocale] = useState("en");
+  const [locale, setLocale] = useState("zh");
   const [showArchiveMessage, setShowArchiveMessage] = useState(false);
   const isEnglish = locale === "en";
 
@@ -52,6 +52,13 @@ export function App() {
 
   return (
     <>
+      <svg className="handwriting-filter" width="0" height="0" aria-hidden="true">
+        <defs>
+          <filter id="black-handwriting" colorInterpolationFilters="sRGB">
+            <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.53 0 0 0 1.5" />
+          </filter>
+        </defs>
+      </svg>
       <CursorTrail />
       <SiteHeader locale={locale} onToggleLocale={() => setLocale((current) => current === "zh" ? "en" : "zh")} />
       <main>
@@ -76,7 +83,7 @@ export function App() {
               <span>Welcome, and enjoy.</span>
             </span>
           </button>
-          <a className="cover-enter" href="#about">SCROLL TO BEGIN</a>
+          <a className="cover-enter" href="#about">{isEnglish ? "SCROLL TO BEGIN" : "向下滑动"}</a>
         </section>
 
         <section className="about section-pad" id="about" aria-labelledby="about-title">
@@ -85,7 +92,12 @@ export function App() {
               <img src="/photos/yan-jiayue-portrait-v3.png" alt="严佳悦在湖边的生活照" />
             </figure>
             <div className="about-copy reveal">
-              <h2 id="about-title">ABOUT ME</h2>
+              <h2 id="about-title" className="about-heading">
+                <span className="sr-only">About Me</span>
+                <span className="handwriting handwriting-about">
+                  <img src="/assets/jiayue-handwriting.png" alt="" />
+                </span>
+              </h2>
               <p>{isEnglish
                 ? "Hello, I'm Jiayue Yan. I graduated from Zhejiang Sci-Tech University with a degree in Visual Communication Design and am currently studying Multimedia Arts for Film and Video at the Accademia di Belle Arti di Brera in Milan. My work often begins with photography, graphic design, and moving image. I record small moments that are easy to miss in everyday life and gradually search for the form that suits them best."
                 : "我叫严佳悦，本科毕业于浙江理工大学视觉传达设计专业，目前在米兰布雷拉美术学院攻读电影与视频多媒体艺术。我常从摄影、平面设计和影像出发，记录日常里那些容易被忽略的瞬间，也慢慢寻找最适合它们的表达方式。"}</p>

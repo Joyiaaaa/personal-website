@@ -1,34 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { buildPlaybackOrder } from "../photoOrder.js";
 
 const SWITCH_INTERVAL = 100;
-
-function shuffle(items) {
-  const shuffled = [...items];
-
-  for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const swapIndex = Math.floor(Math.random() * (index + 1));
-    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
-  }
-
-  return shuffled;
-}
-
-function buildPlaybackOrder(works, previousIndex = null) {
-  const indices = works.map((_, index) => index);
-  const previousPlace = previousIndex === null ? null : works[previousIndex]?.place;
-
-  for (let attempt = 0; attempt < 200; attempt += 1) {
-    const order = shuffle(indices);
-    const startsWithNewPlace = previousPlace === null || works[order[0]]?.place !== previousPlace;
-    const separatesPlaces = order.every((index, position) => (
-      position === 0 || works[index]?.place !== works[order[position - 1]]?.place
-    ));
-
-    if (startsWithNewPlace && separatesPlaces) return order;
-  }
-
-  return shuffle(indices);
-}
 
 export function FloatingArchive({ works, onOpen, locale }) {
   const [initialPlaybackOrder] = useState(() => buildPlaybackOrder(works));
@@ -39,6 +12,9 @@ export function FloatingArchive({ works, onOpen, locale }) {
   const isReady = loadedIndices.size === works.length;
   const activeWork = works[activeIndex];
   const isEnglish = locale === "en";
+  const archiveHint = isReady
+    ? (isEnglish ? "CLICK THE IMAGE TO OPEN" : "点击照片查看大图")
+    : (isEnglish ? "LOADING PHOTOGRAPHS" : "正在加载照片");
 
   useEffect(() => {
     if (!isReady || works.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -74,8 +50,7 @@ export function FloatingArchive({ works, onOpen, locale }) {
   return (
     <section className="archive" id="works" aria-labelledby="archive-title">
       <div className="archive-label">
-        <span>SELECTED PHOTOGRAPHS</span>
-        <span>CLICK THE IMAGE TO OPEN</span>
+        <span>{isEnglish ? "SELECTED PHOTOGRAPHS" : "摄影精选"}</span>
       </div>
       <h2 className="sr-only" id="archive-title">{isEnglish ? "Photography" : "摄影作品"}</h2>
       <div className={`random-stage${isReady ? " is-ready" : ""}`}>
@@ -93,7 +68,7 @@ export function FloatingArchive({ works, onOpen, locale }) {
               key={work.src}
             >
               <img
-                src={work.src}
+                src={work.previewSrc ?? work.src}
                 alt={index === activeIndex ? (isEnglish ? work.altEn : work.alt) : ""}
                 loading="eager"
                 decoding="sync"
@@ -103,8 +78,8 @@ export function FloatingArchive({ works, onOpen, locale }) {
             </span>
           ))}
         </button>
-        <p className="random-hint" aria-hidden="true">
-          {!isReady ? "LOADING PHOTOGRAPHS" : "RANDOM IMAGE SEQUENCE"}
+        <p className="archive-hint" aria-hidden="true">
+          {archiveHint}
         </p>
       </div>
     </section>
