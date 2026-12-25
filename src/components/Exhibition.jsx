@@ -191,6 +191,7 @@ export function Exhibition({ page, returnId, locale }) {
   const backRef = useRef(null);
   const indexRef = useRef(null);
   const modes = <ExhibitionModes isEnglish={isEnglish} isIndex={isIndex} selected={selected} />;
+  const backLink = <a className="exhibition-back" href="#exhibition" ref={backRef}>{isEnglish ? "Back" : "返回"}</a>;
 
   useLayoutEffect(() => {
     if (mode === "rail") return;
@@ -205,7 +206,7 @@ export function Exhibition({ page, returnId, locale }) {
 
   return (
     <section className={`exhibition exhibition--${mode}`} id="exhibition" aria-label={isEnglish ? "Photo exhibition" : "摄影展览"}>
-      {mode !== "rail" && <a className="exhibition-back" href="#exhibition" ref={backRef}>{isEnglish ? "Back" : "返回"}</a>}
+      {mode === "index" && backLink}
       <ExhibitionRail isEnglish={isEnglish} visible={mode === "rail"} />
       {mode === "index" && (
         <div className="exhibition-viewer exhibition-viewer--index">
@@ -215,7 +216,7 @@ export function Exhibition({ page, returnId, locale }) {
           </div>
         </div>
       )}
-      {mode === "detail" && <PhotoViewer works={exhibitionWorks} activeIndex={activeIndex} locale={locale} modes={modes} />}
+      {mode === "detail" && <PhotoViewer works={exhibitionWorks} activeIndex={activeIndex} locale={locale} modes={modes} backLink={backLink} />}
     </section>
   );
 }

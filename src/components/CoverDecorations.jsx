@@ -62,6 +62,7 @@ export function CoverDecorations() {
     let disposed = false;
     let isVisible = false;
     let restored = false;
+    let landedSinceSave = false;
     let placementControls = [];
 
     const groundAt = (x) => height - 7
@@ -361,6 +362,7 @@ export function CoverDecorations() {
           body.vy = 0;
           body.angularVelocity = 0;
           body.state = "settled";
+          landedSinceSave = true;
         }
       }
     };
@@ -423,6 +425,7 @@ export function CoverDecorations() {
 
     const saveVisit = () => {
       if (!restored) return;
+      landedSinceSave = false;
       const landed = bodies.filter(({ state }) => state !== "waiting").map(recordBody);
       const serialize = ({ asset, baseSize, x, elevation, angle }) => [asset.src, baseSize, x, elevation, angle];
       try {
@@ -487,6 +490,8 @@ export function CoverDecorations() {
         body.y = height - body.radius - 8;
         body.state = "settled";
       }
+      // Preserve the drop even if the tab is reloaded before it lands.
+      saveVisit();
       canvas.style.cursor = "default";
       if (!spawnTimer) {
         nextSpawnAt = performance.now() + randomBetween(2400, 4100);
@@ -509,6 +514,7 @@ export function CoverDecorations() {
         accumulator -= fixedStep;
         steps += 1;
       }
+      if (landedSinceSave) saveVisit();
       if (isVisible) draw(time);
       if (bodies.some((body) => body.state === "falling" || (isVisible && time - body.appearedAt < 360))) {
         frameId = window.requestAnimationFrame(frame);

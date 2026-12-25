@@ -63,6 +63,7 @@ export function Lightbox({ works, activeIndex, onClose, onStep, locale }) {
 
   const work = frame && works[frame.index];
   const photoRatio = frame ? frame.image.naturalWidth / frame.image.naturalHeight : 1;
+  const orientation = photoRatio < 1 ? "portrait" : "landscape";
   const place = isEnglish ? work?.place : (work?.placeZh ?? work?.place);
   const unavailable = frame?.index !== activeIndex && unavailableIndex === activeIndex;
 
@@ -72,7 +73,7 @@ export function Lightbox({ works, activeIndex, onClose, onStep, locale }) {
     }}>
       <div className="lightbox-content">
         {work && (
-          <figure key={frame.index} className={photoRatio < 1 ? "lightbox-portrait" : undefined} style={{ "--photo-ratio": photoRatio }}>
+          <figure key={frame.index} className={photoRatio === 1 ? undefined : `lightbox-${orientation}`} style={{ "--photo-ratio": photoRatio }}>
             <img
               src={frame.image.src}
               alt={isEnglish ? work.altEn : work.alt}

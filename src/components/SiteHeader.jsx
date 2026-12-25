@@ -34,7 +34,7 @@ export function SiteHeader({ locale, onToggleLocale, translucentAtTop }) {
   return (
     <header className={`site-header${compact ? " is-compact" : ""}${!compact && translucentAtTop ? " is-over-cover" : ""}`}>
       <a className="brand" href="#cover" aria-label="Yan Jiayue · 返回封面">
-        <img src="/assets/yan-jiayue-signature.png" alt="" width="560" height="275" />
+        <img src="/assets/yan-jiayue-wordmark.png" alt="" width="224" height="110" draggable={false} />
       </a>
       <nav aria-label={locale === "en" ? "Main navigation" : "主导航"}>
         {links.map(([id, labels]) => (

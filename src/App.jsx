@@ -58,13 +58,6 @@ export function App() {
 
   return (
     <>
-      <svg className="handwriting-filter" width="0" height="0" aria-hidden="true">
-        <defs>
-          <filter id="black-handwriting" colorInterpolationFilters="sRGB">
-            <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.53 0 0 0 1.5" />
-          </filter>
-        </defs>
-      </svg>
       <CursorTrail />
       <SiteHeader locale={locale} translucentAtTop={!inExhibition} onToggleLocale={() => setLocale((current) => current === "zh" ? "en" : "zh")} />
       <main>
@@ -113,9 +106,7 @@ export function App() {
             <div className="about-copy reveal">
               <h2 id="about-title" className="about-heading">
                 <span className="sr-only">About Me</span>
-                <span className="handwriting handwriting-about">
-                  <img src="/assets/jiayue-handwriting.png" alt="" />
-                </span>
+                <span className="handwriting-about" aria-hidden="true" />
               </h2>
               <p>{isEnglish
                 ? "Hello, I'm Jiayue Yan. I graduated from Zhejiang Sci-Tech University with a degree in Visual Communication Design and am currently studying Multimedia Arts for Film and Video at the Accademia di Belle Arti di Brera in Milan. My work often begins with photography, graphic design, and moving image. I record small moments that are easy to miss in everyday life and gradually search for the form that suits them best."

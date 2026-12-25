@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useLayoutEffect, useState } from "react";
 import { loadDetail, previewFor } from "../photoLoading.js";
 
-export function PhotoViewer({ works, activeIndex, locale, modes }) {
+export function PhotoViewer({ works, activeIndex, locale, modes, backLink }) {
   const [frame, setFrame] = useState(null);
   const [failedIndex, setFailedIndex] = useState(null);
   const isEnglish = locale === "en";
@@ -61,6 +61,7 @@ export function PhotoViewer({ works, activeIndex, locale, modes }) {
   return (
     <article className="exhibition-viewer" aria-busy={work !== works[activeIndex] && !failed}>
       <div className="exhibition-note">
+        {backLink}
         {work && (
           <>
             <p className="exhibition-caption" lang={isEnglish ? "en" : "zh-CN"}>

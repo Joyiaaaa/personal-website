@@ -141,7 +141,7 @@ export function FloatingArchive({ works, onOpen, paused, locale }) {
         </button>
         <p className="archive-hint" role="status">
           {activeWork
-            ? (isEnglish ? "CLICK THE IMAGE TO OPEN" : "点击照片查看大图")
+            ? (isEnglish ? "CLICK THE IMAGE TO OPEN" : "点击照片")
             : (isEnglish ? "LOADING PHOTOGRAPHS" : "正在加载照片")}
         </p>
       </div>
