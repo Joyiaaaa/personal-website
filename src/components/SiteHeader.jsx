@@ -20,7 +20,7 @@ const contacts = {
   },
 };
 
-export function SiteHeader({ locale, onToggleLocale }) {
+export function SiteHeader({ locale, onToggleLocale, translucentAtTop }) {
   const [compact, setCompact] = useState(false);
   const [openContact, setOpenContact] = useState(null);
 
@@ -32,7 +32,7 @@ export function SiteHeader({ locale, onToggleLocale }) {
   }, []);
 
   return (
-    <header className={`site-header${compact ? " is-compact" : ""}`}>
+    <header className={`site-header${compact ? " is-compact" : ""}${!compact && translucentAtTop ? " is-over-cover" : ""}`}>
       <a className="brand" href="#cover" aria-label="Yan Jiayue · 返回封面">
         <img src="/assets/yan-jiayue-signature.png" alt="" width="560" height="275" />
       </a>

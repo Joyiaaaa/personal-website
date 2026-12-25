@@ -1,12 +1,14 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { loadDetail, previewFor } from "../photoLoading.js";
 
 export function Lightbox({ works, activeIndex, onClose, onStep, locale }) {
+  const dialogRef = useRef(null);
   const [frame, setFrame] = useState(null);
   const [unavailableIndex, setUnavailableIndex] = useState(null);
   const isEnglish = locale === "en";
 
   useEffect(() => {
+    const opener = document.activeElement;
     const onKeyDown = (event) => {
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
@@ -15,10 +17,12 @@ export function Lightbox({ works, activeIndex, onClose, onStep, locale }) {
       }
     };
     document.body.classList.add("lightbox-open");
+    dialogRef.current.focus({ preventScroll: true });
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.classList.remove("lightbox-open");
       window.removeEventListener("keydown", onKeyDown);
+      opener?.focus({ preventScroll: true });
     };
   }, [onClose, onStep]);
 
@@ -63,13 +67,10 @@ export function Lightbox({ works, activeIndex, onClose, onStep, locale }) {
   const unavailable = frame?.index !== activeIndex && unavailableIndex === activeIndex;
 
   return (
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={isEnglish ? "Expanded photograph" : "作品大图"} onClick={(event) => {
-      if (event.target === event.currentTarget) onClose();
+    <div ref={dialogRef} className="lightbox" role="dialog" aria-modal="true" aria-label={isEnglish ? "Expanded photograph" : "作品大图"} tabIndex={-1} onClick={(event) => {
+      if (!event.target.closest("button")) onClose();
     }}>
-      <button className="lightbox-close" type="button" onClick={onClose} autoFocus>{isEnglish ? "CLOSE" : "关闭"}</button>
-      <div className="lightbox-content" onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}>
+      <div className="lightbox-content">
         {work && (
           <figure key={frame.index} className={photoRatio < 1 ? "lightbox-portrait" : undefined} style={{ "--photo-ratio": photoRatio }}>
             <img

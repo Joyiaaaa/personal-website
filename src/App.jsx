@@ -66,7 +66,7 @@ export function App() {
         </defs>
       </svg>
       <CursorTrail />
-      <SiteHeader locale={locale} onToggleLocale={() => setLocale((current) => current === "zh" ? "en" : "zh")} />
+      <SiteHeader locale={locale} translucentAtTop={!inExhibition} onToggleLocale={() => setLocale((current) => current === "zh" ? "en" : "zh")} />
       <main>
         <div hidden={inExhibition}>
         <section className="cover" id="cover" aria-labelledby="cover-title">
