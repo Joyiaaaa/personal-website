@@ -5,6 +5,7 @@ const sectionIds = ["cover", "about", "works", "exhibition"];
 const gesturePause = 135;
 const wheelThreshold = 6;
 const repeatDelay = 240;
+const momentumPause = 400;
 
 export function useSectionScroll(enabled) {
   useLayoutEffect(() => {
@@ -36,10 +37,15 @@ export function useSectionScroll(enabled) {
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
       const magnitude = vertical * unit;
       const nextDirection = Math.sign(event.deltaY);
+      const directionChanged = nextDirection !== direction;
+      const gap = now - lastWheel;
       // A new swipe can interrupt the previous swipe's decaying momentum.
-      const newImpulse = handled && now - lastTurn >= repeatDelay
-        && magnitude >= wheelThreshold && (nextDirection !== direction || lastMagnitude <= wheelThreshold / 2);
-      if (now - lastWheel > gesturePause || newImpulse || (!handled && nextDirection !== direction)) {
+      const newImpulse = now - lastTurn >= repeatDelay
+        && magnitude >= wheelThreshold && (directionChanged || lastMagnitude <= wheelThreshold / 2);
+      const freshGesture = handled
+        ? newImpulse || gap > momentumPause || (gap > gesturePause && (directionChanged || magnitude > lastMagnitude))
+        : gap > gesturePause || directionChanged;
+      if (freshGesture) {
         distance = 0;
         handled = false;
         direction = nextDirection;
