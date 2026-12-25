@@ -1,16 +1,22 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { CursorTrail } from "./components/CursorTrail";
 import { CoverDecorations } from "./components/CoverDecorations";
 import { FloatingArchive } from "./components/FloatingArchive";
+import { Exhibition } from "./components/Exhibition";
 import { Lightbox } from "./components/Lightbox";
 import { SiteHeader } from "./components/SiteHeader";
 import { allWorks } from "./data";
+import { useSectionScroll } from "./useSectionScroll.js";
 
 export function App() {
   const [activeWork, setActiveWork] = useState(null);
+  const [hash, setHash] = useState(() => window.location.hash.slice(1));
   const [locale, setLocale] = useState("zh");
   const [showArchiveMessage, setShowArchiveMessage] = useState(false);
   const isEnglish = locale === "en";
+  const [section, exhibitionPage, indexReturnId] = hash.split("/");
+  const inExhibition = section === "exhibition" && Boolean(exhibitionPage);
+  useSectionScroll(!inExhibition && activeWork === null);
 
   useEffect(() => {
     document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
@@ -29,25 +35,25 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const id = window.location.hash.slice(1);
-    if (!id) return undefined;
-    const scrollToHash = () => {
-      const target = document.getElementById(id);
-      if (target) window.scrollTo({ top: target.offsetTop, behavior: "instant" });
+    const updateHash = () => {
+      setHash(window.location.hash.slice(1));
+      setActiveWork(null);
     };
-    const firstTimer = window.setTimeout(scrollToHash, 80);
-    const layoutTimer = window.setTimeout(scrollToHash, 650);
-    window.addEventListener("load", scrollToHash, { once: true });
-    return () => {
-      window.clearTimeout(firstTimer);
-      window.clearTimeout(layoutTimer);
-      window.removeEventListener("load", scrollToHash);
-    };
+    window.addEventListener("hashchange", updateHash);
+    return () => window.removeEventListener("hashchange", updateHash);
   }, []);
+
+  useLayoutEffect(() => {
+    if (inExhibition) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return undefined;
+    }
+    if (section) document.getElementById(section)?.scrollIntoView({ behavior: "instant" });
+  }, [inExhibition, section]);
 
   const closeLightbox = useCallback(() => setActiveWork(null), []);
   const stepLightbox = useCallback((step) => {
-    setActiveWork((current) => (current + step + allWorks.length) % allWorks.length);
+    setActiveWork((current) => current === null ? null : (current + step + allWorks.length) % allWorks.length);
   }, []);
 
   return (
@@ -62,9 +68,19 @@ export function App() {
       <CursorTrail />
       <SiteHeader locale={locale} onToggleLocale={() => setLocale((current) => current === "zh" ? "en" : "zh")} />
       <main>
+        <div hidden={inExhibition}>
         <section className="cover" id="cover" aria-labelledby="cover-title">
           <div className="cover-visual" aria-hidden="true">
-            <img className="cover-background" src="/photos/21-algarve-rocks.jpg" alt="" />
+            <img
+              className="cover-background"
+              src="/photos/cover-algarve-1440.webp"
+              srcSet="/photos/cover-algarve-800.webp 800w, /photos/cover-algarve-1440.webp 1440w, /photos/cover-algarve-2230.webp 2230w"
+              sizes="(max-aspect-ratio: 3/4) 75svh, 100vw"
+              width="2230"
+              height="2974"
+              fetchPriority="high"
+              alt=""
+            />
           </div>
           <CoverDecorations />
           <button
@@ -89,7 +105,7 @@ export function App() {
         <section className="about section-pad" id="about" aria-labelledby="about-title">
           <div className="about-layout">
             <figure className="about-photo reveal">
-              <img src="/photos/yan-jiayue-portrait-v3.png" alt="严佳悦在湖边的生活照" />
+              <img src="/photos/yan-jiayue-portrait-v3.png" alt="严佳悦在湖边的生活照" loading="lazy" decoding="async" />
             </figure>
             <div className="about-copy reveal">
               <h2 id="about-title" className="about-heading">
@@ -124,11 +140,19 @@ export function App() {
           </div>
         </section>
 
-        <FloatingArchive works={allWorks} onOpen={setActiveWork} locale={locale} />
+        <FloatingArchive
+          works={allWorks}
+          onOpen={setActiveWork}
+          paused={inExhibition || activeWork !== null}
+          locale={locale}
+        />
 
+        </div>
+        <Exhibition page={exhibitionPage} returnId={indexReturnId} locale={locale} />
       </main>
-
-      <Lightbox works={allWorks} activeIndex={activeWork} onClose={closeLightbox} onStep={stepLightbox} locale={locale} />
+      {activeWork !== null && (
+        <Lightbox works={allWorks} activeIndex={activeWork} onClose={closeLightbox} onStep={stepLightbox} locale={locale} />
+      )}
     </>
   );
 }

@@ -36,7 +36,6 @@ const photographs = [
   ["37", "开阔水面上的浅绿色小船", "A pale green boat on open water", "一颗薄荷糖掉进水里，没化，划走了。", "A mint dropped into the water and sailed off before it could dissolve.", "Amsterdam"],
   ["38", "斯德哥尔摩窄巷里的行人和被阳光照亮的窗户", "Pedestrians and sunlit windows in a narrow Stockholm lane", "巷子这么窄，太阳还是挤进来了。", "The lane is barely wide enough, but the sun squeezes in anyway.", "Stockholm"],
   ["39", "路边推车里吃着点心的小孩，身后是驶过的汽车", "A child eating a snack in a stroller with cars passing behind", "路上那么多车，只有这辆开着小食堂。", "Of all the wheels on this street, only these come with a snack bar.", "Seoul"],
-  ["40", "黑白水面上交错的网格与碎光", "A grid and scattered reflections on the water in black and white", "水面领了张方格纸，一笔都没写在格子里。", "The water got a sheet of graph paper and refused to write inside the squares.", "Hangzhou"],
 ];
 
 export const decemberWorks = photographs.map(([id, alt, altEn, caption, captionEn, place]) => ({

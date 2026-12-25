@@ -2,8 +2,9 @@ import { useEffect, useRef } from "react";
 
 const TRAIL_LIFETIME = 2000;
 const FADE_START = 650;
-const MAX_POINTS = 1000;
-const MIN_POINT_DISTANCE = 2;
+const FADE_BANDS = 12;
+const MAX_POINTS = 240;
+const MIN_POINT_DISTANCE = 3;
 const LINE_OPACITY = 0.58;
 
 export function CursorTrail() {
@@ -13,110 +14,148 @@ export function CursorTrail() {
     const canvas = canvasRef.current;
     const context = canvas?.getContext("2d");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-    if (!canvas || !context || reducedMotion.matches) return undefined;
+    if (!context) return undefined;
 
     let points = [];
-    let frameId = null;
+    let frameId = 0;
+    let activePointer = null;
+    let previousBounds = null;
     let pixelRatio = 1;
+
+    const clearTrail = () => {
+      if (!previousBounds) return;
+      const { left, top, right, bottom } = previousBounds;
+      context.clearRect(left, top, right - left, bottom - top);
+      previousBounds = null;
+    };
 
     const resizeCanvas = () => {
       pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(window.innerWidth * pixelRatio);
       canvas.height = Math.round(window.innerHeight * pixelRatio);
-    };
-
-    const opacityForAge = (age) => {
-      if (age <= FADE_START) return LINE_OPACITY;
-      return LINE_OPACITY * Math.max(0, 1 - ((age - FADE_START) / (TRAIL_LIFETIME - FADE_START)));
-    };
-
-    const draw = (now) => {
-      frameId = null;
-      points = points.filter((point) => now - point.time < TRAIL_LIFETIME);
-
-      context.setTransform(1, 0, 0, 1, 0, 0);
-      context.clearRect(0, 0, canvas.width, canvas.height);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
       context.lineWidth = 1.15;
       context.lineCap = "round";
       context.lineJoin = "round";
+      context.strokeStyle = "#171717";
+      previousBounds = null;
+    };
 
-      if (points.length > 1) {
-        const first = points[0];
-        const second = points[1];
-        const opacity = opacityForAge(now - first.time);
+    const fadeBand = (age) => {
+      const fade = Math.max(0, (age - FADE_START) / (TRAIL_LIFETIME - FADE_START));
+      return Math.max(1, Math.round((1 - fade) * FADE_BANDS));
+    };
 
-        context.beginPath();
-        context.moveTo(first.x, first.y);
-        context.lineTo((first.x + second.x) / 2, (first.y + second.y) / 2);
-        context.strokeStyle = `rgba(23, 23, 23, ${opacity})`;
-        context.stroke();
-      }
+    const draw = (now) => {
+      frameId = 0;
+      let expired = 0;
+      while (expired < points.length && now - points[expired].time >= TRAIL_LIFETIME) expired += 1;
+      if (expired) points.splice(0, expired);
+      clearTrail();
+      if (points.length < 2) return;
 
-      for (let index = 1; index < points.length - 1; index += 1) {
+      let left = Infinity;
+      let right = -Infinity;
+      let top = Infinity;
+      let bottom = -Infinity;
+      let band = 0;
+      for (let index = 0; index < points.length; index += 1) {
+        const point = points[index];
         const previous = points[index - 1];
-        const current = points[index];
         const next = points[index + 1];
-        const startX = (previous.x + current.x) / 2;
-        const startY = (previous.y + current.y) / 2;
-        const endX = (current.x + next.x) / 2;
-        const endY = (current.y + next.y) / 2;
-        const age = now - current.time;
-        const opacity = opacityForAge(age);
+        left = Math.min(left, point.x);
+        right = Math.max(right, point.x);
+        top = Math.min(top, point.y);
+        bottom = Math.max(bottom, point.y);
 
-        if (opacity <= 0) continue;
+        if (!previous || point.start) {
+          if (band) context.stroke();
+          band = 0;
+          continue;
+        }
 
-        context.beginPath();
-        context.moveTo(startX, startY);
-        context.quadraticCurveTo(current.x, current.y, endX, endY);
-        context.strokeStyle = `rgba(23, 23, 23, ${opacity})`;
-        context.stroke();
+        const opacity = fadeBand(now - point.time);
+        const fromX = previous.start || index === 1 ? previous.x : (previous.x + point.x) / 2;
+        const fromY = previous.start || index === 1 ? previous.y : (previous.y + point.y) / 2;
+        const toX = !next || next.start ? point.x : (point.x + next.x) / 2;
+        const toY = !next || next.start ? point.y : (point.y + next.y) / 2;
+        if (opacity !== band) {
+          if (band) context.stroke();
+          context.globalAlpha = LINE_OPACITY * opacity / FADE_BANDS;
+          context.beginPath();
+          context.moveTo(fromX, fromY);
+          band = opacity;
+        }
+        context.quadraticCurveTo(point.x, point.y, toX, toY);
       }
 
-      if (points.length > 1) {
-        const previous = points.at(-2);
-        const last = points.at(-1);
-        const opacity = opacityForAge(now - last.time);
-
-        context.beginPath();
-        context.moveTo((previous.x + last.x) / 2, (previous.y + last.y) / 2);
-        context.lineTo(last.x, last.y);
-        context.strokeStyle = `rgba(23, 23, 23, ${opacity})`;
-        context.stroke();
-      }
-
-      if (points.length > 0) frameId = window.requestAnimationFrame(draw);
+      if (band) context.stroke();
+      previousBounds = { left: left - 3, top: top - 3, right: right + 3, bottom: bottom + 3 };
+      scheduleDraw();
     };
 
     const scheduleDraw = () => {
-      if (frameId === null) frameId = window.requestAnimationFrame(draw);
+      if (!frameId) frameId = window.requestAnimationFrame(draw);
+    };
+
+    const addPoint = (sample, start = false) => {
+      const previous = points.at(-1);
+      if (!start && previous && Math.abs(sample.clientX - previous.x) + Math.abs(sample.clientY - previous.y) < MIN_POINT_DISTANCE) return;
+      points.push({ x: sample.clientX, y: sample.clientY, time: sample.timeStamp, start });
     };
 
     const onPointerMove = (event) => {
-      if (event.pointerType && event.pointerType !== "mouse") return;
-
-      const time = performance.now();
-      const previous = points.at(-1);
-      const distance = previous
-        ? Math.hypot(event.clientX - previous.x, event.clientY - previous.y)
-        : Infinity;
-
-      if (distance < MIN_POINT_DISTANCE) return;
-      points.push({ x: event.clientX, y: event.clientY, time });
-
-      if (points.length > MAX_POINTS) points = points.slice(-MAX_POINTS);
+      if (reducedMotion.matches || !event.isPrimary || event.pointerType === "touch") return;
+      const newStroke = activePointer !== event.pointerId;
+      activePointer = event.pointerId;
+      const samples = event.getCoalescedEvents?.();
+      if (samples?.length) {
+        for (let index = 0; index < samples.length; index += 1) addPoint(samples[index], newStroke && index === 0);
+      } else {
+        addPoint(event, newStroke);
+      }
+      if (points.length > MAX_POINTS) points.splice(0, points.length - MAX_POINTS);
       scheduleDraw();
     };
+
+    const endStroke = (event) => {
+      if (event.pointerType !== "mouse" && event.pointerType !== "touch" && event.pointerId === activePointer) activePointer = null;
+    };
+
+    const onTouch = (event) => {
+      if (reducedMotion.matches || event.touches.length !== 1) return;
+      const [touch] = event.changedTouches;
+      if (!touch) return;
+      const id = -1 - touch.identifier;
+      const start = activePointer !== id;
+      activePointer = id;
+      addPoint({ clientX: touch.clientX, clientY: touch.clientY, timeStamp: event.timeStamp }, start);
+      if (points.length > MAX_POINTS) points.splice(0, points.length - MAX_POINTS);
+      scheduleDraw();
+    };
+
+    const endTouch = () => { activePointer = null; };
 
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerup", endStroke, { passive: true });
+    window.addEventListener("pointercancel", endStroke, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchmove", onTouch, { passive: true });
+    window.addEventListener("touchend", endTouch, { passive: true });
+    window.addEventListener("touchcancel", endTouch, { passive: true });
 
     return () => {
       window.removeEventListener("resize", resizeCanvas);
       window.removeEventListener("pointermove", onPointerMove);
-      if (frameId !== null) window.cancelAnimationFrame(frameId);
+      window.removeEventListener("pointerup", endStroke);
+      window.removeEventListener("pointercancel", endStroke);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("touchend", endTouch);
+      window.removeEventListener("touchcancel", endTouch);
+      window.cancelAnimationFrame(frameId);
     };
   }, []);
 

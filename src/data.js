@@ -1,4 +1,5 @@
 import { decemberWorks } from "./decemberWorks.js";
+import { photoMetadata } from "./photoMetadata.js";
 
 export const chapters = [
   {
@@ -86,14 +87,16 @@ const placesZh = {
   "Zürich": "苏黎世",
 };
 
-const worksById = new Map(chapters.flatMap((chapter) =>
-  chapter.works.map((work) => ({
-    ...work,
+const worksById = new Map(chapters.flatMap((chapter) => chapter.works.map((work) => {
+  const id = work.src.split("/").at(-1).split(".")[0];
+  const [width, height, captureYear] = photoMetadata[id] ?? [];
+  return [id, {
+    ...work, id, width, height, captureYear, year: captureYear ?? 2026,
     chapter: chapter.title,
     chapterEn: chapter.english,
     placeZh: placesZh[work.place],
-  })),
-).map((work) => [work.src.split("/").at(-1).split(".")[0], work]));
+  }];
+})));
 
 // Keep these numbers stable while Jiayue reviews locations in the lightbox.
 const lightboxOrder = [
@@ -103,7 +106,7 @@ const lightboxOrder = [
   "18-rodin-garden", "december-33", "december-36", "32-lijiang-meadow", "december-28", "december-19",
   "27-paris-fountain", "december-15", "01-highland", "december-09", "december-01", "december-38", "28-zurich-grossmunster",
   "december-27", "december-08", "10-beach-bird", "december-10", "23-genova-rail-bridge", "december-31",
-  "december-17", "21-algarve-rocks", "december-07", "december-40", "17-rodin-thinker", "december-16",
+  "december-17", "21-algarve-rocks", "december-07", "17-rodin-thinker", "december-16",
   "29-vienna-phone-booth", "december-13", "december-05", "december-21",
   "33-macau-street", "december-23", "24-liguria-sea-street", "december-35", "december-29",
   "december-06", "december-37", "december-18", "30-lisbon-color-houses", "december-24", "december-12",
@@ -114,3 +117,31 @@ export const allWorks = [
   ...lightboxOrder.map((id) => worksById.get(id)).filter(Boolean),
   ...Array.from(worksById, ([id, work]) => (orderedIds.has(id) ? null : work)).filter(Boolean),
 ];
+
+const exhibitionLocationById = {
+  "24-liguria-sea-street": "Genova",
+};
+const locationGroups = new Map();
+for (const work of allWorks) {
+  const city = exhibitionLocationById[work.id] ?? work.place.split(" · ")[0];
+  if (!locationGroups.has(city)) {
+    locationGroups.set(city, { city, cityZh: placesZh[city], works: [] });
+  }
+  locationGroups.get(city).works.push(work);
+}
+
+const parisWorks = locationGroups.get("Paris")?.works ?? [];
+const thinkerIndex = parisWorks.findIndex(({ id }) => id === "17-rodin-thinker");
+const gardenIndex = parisWorks.findIndex(({ id }) => id === "18-rodin-garden");
+if (thinkerIndex >= 0 && gardenIndex >= 0 && thinkerIndex !== gardenIndex - 1) {
+  const [thinker] = parisWorks.splice(thinkerIndex, 1);
+  parisWorks.splice(gardenIndex - Number(thinkerIndex < gardenIndex), 0, thinker);
+}
+
+const coverLocation = "Portimão";
+export const exhibitionGroups = [...locationGroups.values()].sort((a, b) => {
+  if (a.city === coverLocation) return -1;
+  if (b.city === coverLocation) return 1;
+  return a.city.localeCompare(b.city, "en");
+});
+export const exhibitionWorks = exhibitionGroups.flatMap(({ works }) => works);
