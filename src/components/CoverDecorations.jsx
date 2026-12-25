@@ -13,6 +13,7 @@ const assetDefinitions = [
 
 const randomBetween = (min, max) => min + Math.random() * (max - min);
 const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
+const visitStorageKey = "cover-keepsakes";
 
 function chooseAsset(assets) {
   const total = assets.reduce((sum, asset) => sum + asset.weight, 0);
@@ -25,12 +26,12 @@ function chooseAsset(assets) {
 }
 
 function loadAssets() {
-  return Promise.all(assetDefinitions.map((definition) => new Promise((resolve, reject) => {
+  return Promise.allSettled(assetDefinitions.map((definition) => new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve({ ...definition, image });
     image.onerror = reject;
     image.src = definition.src;
-  })));
+  }))).then((results) => results.flatMap((result) => result.status === "fulfilled" ? [result.value] : []));
 }
 
 export function CoverDecorations() {
@@ -48,17 +49,20 @@ export function CoverDecorations() {
     const title = canvas.parentElement.querySelector(".cover-copy");
     const enter = canvas.parentElement.querySelector(".cover-enter");
     const bodies = [];
+    const archived = [];
     let assets = [];
     let width = 1;
     let height = 1;
     let pixelRatio = 1;
     let frameId = 0;
     let spawnTimer = 0;
+    let nextSpawnAt = performance.now() + randomBetween(2400, 4100);
     let previousTime = performance.now();
     let accumulator = 0;
     let disposed = false;
-    let isVisible = true;
-    let hasArchivedBodies = false;
+    let isVisible = false;
+    let restored = false;
+    let placementControls = [];
 
     const groundAt = (x) => height - 7
       - Math.sin(x * 0.018) * 7
@@ -81,19 +85,15 @@ export function CoverDecorations() {
 
     const resize = () => {
       const bounds = canvas.getBoundingClientRect();
-      const nextWidth = Math.max(1, bounds.width);
-      const nextHeight = Math.max(1, bounds.height);
+      // The exhibition viewer hides this section without ending the visit.
+      if (bounds.width <= 1 || bounds.height <= 1) return;
+      placementControls = controlBounds();
+      const nextWidth = bounds.width;
+      const nextHeight = bounds.height;
       const nextRatio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4500000 / (nextWidth * nextHeight)));
       if (width === nextWidth && height === nextHeight && pixelRatio === nextRatio) return;
       const oldWidth = width;
       const oldHeight = height;
-      let archiveSnapshot;
-      if (hasArchivedBodies) {
-        archiveSnapshot = document.createElement("canvas");
-        archiveSnapshot.width = archiveCanvas.width;
-        archiveSnapshot.height = archiveCanvas.height;
-        archiveSnapshot.getContext("2d").drawImage(archiveCanvas, 0, 0);
-      }
       width = nextWidth;
       height = nextHeight;
       pixelRatio = nextRatio;
@@ -103,27 +103,35 @@ export function CoverDecorations() {
       archiveCanvas.width = canvas.width;
       archiveCanvas.height = canvas.height;
       archiveContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      if (archiveSnapshot) {
-        archiveContext.drawImage(archiveSnapshot, 0, 0, archiveSnapshot.width, archiveSnapshot.height, 0, 0, width, height);
-      }
+      for (const body of archived) paintBody(archiveContext, restoreBody(body));
 
       if (oldWidth > 1 && oldHeight > 1) {
         const scaleX = width / oldWidth;
         const scaleY = height / oldHeight;
-        const controls = controlBounds();
+        const placed = [];
+        const unplaced = [];
         for (const body of bodies) {
           const oldRadius = body.radius;
           Object.assign(body, bodyDimensions(body));
-          const margin = body.state === "waiting" ? body.hitRadius : body.radius;
+          const margin = body.state === "waiting" ? spacingRadius(body) + 5 : body.radius;
           body.x = clamp(body.x * scaleX, margin, width - margin);
           body.y = body.state === "settled"
             ? Math.min(groundAt(body.x) - body.radius, height - (oldHeight - body.y - oldRadius) * scaleY - body.radius)
             : clamp(body.y * scaleY, margin, height - margin);
-          if (body.state === "waiting" && coversControls(body.x, body.y, margin, controls)) {
-            const position = findWaitingPosition(margin, body);
-            if (position) Object.assign(body, position);
+          if (body.state !== "waiting") continue;
+          const radius = spacingRadius(body);
+          if (clearance(body, radius, placed, placementControls) < 0) {
+            const position = findWaitingPosition(radius, placed, placementControls);
+            if (!position) {
+              unplaced.push(body);
+              continue;
+            }
+            Object.assign(body, position);
           }
+          placed.push(body);
         }
+        // Only unclicked patterns can be removed if a smaller viewport has no room.
+        for (const body of unplaced) bodies.splice(bodies.indexOf(body), 1);
       }
       if (assets.length) scheduleFrame();
     };
@@ -142,28 +150,57 @@ export function CoverDecorations() {
       x > left - radius && x < right + radius && y > top - radius && y < bottom + radius
     ));
 
-    const findWaitingPosition = (radius, ignoredBody) => {
-      const controls = controlBounds();
-      const margin = radius + 5;
-      for (let attempt = 0; attempt < 36; attempt += 1) {
-        const candidate = {
-          x: randomBetween(margin, Math.max(margin, width - margin)),
-          y: randomBetween(margin, Math.max(margin, Math.min(height * 0.8, height - margin))),
-        };
-        const tooClose = bodies.some((body) => body !== ignoredBody && body.state === "waiting"
-          && Math.hypot(body.x - candidate.x, body.y - candidate.y) < body.hitRadius + radius + 5);
-        if (!tooClose && !coversControls(candidate.x, candidate.y, radius, controls)) return candidate;
+    const spacingRadius = ({ hitRadius, drawWidth, drawHeight }) => Math.max(hitRadius, Math.hypot(drawWidth, drawHeight) / 2);
+
+    const clearance = ({ x, y }, radius, waiting, controls) => {
+      if (coversControls(x, y, radius, controls)) return -Infinity;
+      let space = Infinity;
+      for (const body of waiting) {
+        const gap = Math.hypot(body.x - x, body.y - y) - spacingRadius(body) - radius - 8;
+        if (gap < 0) return gap;
+        space = Math.min(space, gap);
       }
-      return null;
+      return space;
     };
 
-    const spawnWaitingBody = () => {
-      if (!assets.length) return;
+    const findWaitingPosition = (radius, waiting, controls) => {
+      const margin = radius + 5;
+      const bottom = Math.min(height * 0.8, height - margin);
+      if (width < 2 * margin || bottom < margin) return null;
+      let position = null;
+      let best = -1;
+      let valid = 0;
+      for (let attempt = 0; attempt < 36; attempt += 1) {
+        const candidate = {
+          x: randomBetween(margin, width - margin),
+          y: randomBetween(margin, bottom),
+        };
+        const space = clearance(candidate, radius, waiting, controls);
+        if (space < 0) continue;
+        if (space > best) {
+          best = space;
+          position = candidate;
+        }
+        valid += 1;
+        if (valid === 4 || !waiting.length) break;
+      }
+      return position;
+    };
+
+    const spawnWaitingBody = (immediate = false) => {
       const asset = chooseAsset(assets);
       const baseSize = randomBetween(asset.min, asset.max) * randomBetween(0.87, 1.18);
       const dimensions = bodyDimensions({ asset, baseSize });
-      const position = findWaitingPosition(dimensions.hitRadius);
-      if (!position) return;
+      const waiting = bodies.filter((body) => body.state === "waiting");
+      const position = findWaitingPosition(spacingRadius(dimensions), waiting, placementControls);
+      if (!position) return false;
+      const performanceLimit = width < 560 ? 72 : 120;
+      while (bodies.length >= performanceLimit) {
+        const oldestSettled = bodies.findIndex((body) => body.state === "settled");
+        if (oldestSettled < 0) return false;
+        archiveBody(bodies[oldestSettled]);
+        bodies.splice(oldestSettled, 1);
+      }
       bodies.push({
         asset,
         baseSize,
@@ -177,9 +214,10 @@ export function CoverDecorations() {
         friction: asset.friction,
         windPhase: randomBetween(0, Math.PI * 2),
         state: "waiting",
-        appearedAt: performance.now(),
+        appearedAt: performance.now() - (immediate ? 360 : 0),
         stationaryTime: 0,
       });
+      return true;
     };
 
     const resolvePair = (first, second) => {
@@ -329,37 +367,85 @@ export function CoverDecorations() {
 
     const draw = (time) => {
       context.clearRect(0, 0, width, height);
-      if (hasArchivedBodies) context.drawImage(archiveCanvas, 0, 0, archiveCanvas.width, archiveCanvas.height, 0, 0, width, height);
+      if (archived.length) context.drawImage(archiveCanvas, 0, 0, archiveCanvas.width, archiveCanvas.height, 0, 0, width, height);
       canvas.dataset.waiting = String(bodies.filter((body) => body.state === "waiting").length);
       canvas.dataset.falling = String(bodies.filter((body) => body.state === "falling").length);
-      canvas.dataset.settled = String(bodies.filter((body) => body.state === "settled").length);
+      canvas.dataset.settled = String(archived.length + bodies.filter((body) => body.state === "settled").length);
       for (const body of bodies) {
-        context.save();
-        context.translate(body.x, body.y);
-        context.rotate(body.angle);
         const entrance = Math.min(1, Math.max(0, (time - body.appearedAt) / 360));
-        const entranceScale = 0.78 + entrance * 0.22;
-        context.scale(entranceScale, entranceScale);
-        context.globalAlpha = 0.97 * entrance;
-        context.shadowColor = "rgba(43, 32, 20, 0.17)";
-        context.shadowBlur = Math.max(3, body.radius * 0.18);
-        context.shadowOffsetY = Math.max(2, body.radius * 0.1);
-        context.drawImage(body.asset.image, -body.drawWidth / 2, -body.drawHeight / 2, body.drawWidth, body.drawHeight);
-        context.restore();
+        paintBody(context, body, entrance);
       }
     };
 
+    const paintBody = (target, body, entrance = 1) => {
+      target.save();
+      target.translate(body.x, body.y);
+      target.rotate(body.angle);
+      const scale = 0.78 + entrance * 0.22;
+      target.scale(scale, scale);
+      target.globalAlpha = 0.97 * entrance;
+      target.shadowColor = "rgba(43, 32, 20, 0.17)";
+      target.shadowBlur = Math.max(3, body.radius * 0.18);
+      target.shadowOffsetY = Math.max(2, body.radius * 0.1);
+      target.drawImage(body.asset.image, -body.drawWidth / 2, -body.drawHeight / 2, body.drawWidth, body.drawHeight);
+      target.restore();
+    };
+
+    const recordBody = (body) => ({
+      asset: body.asset,
+      baseSize: body.baseSize,
+      x: body.x / width,
+      elevation: body.state === "settled" ? (groundAt(body.x) - body.radius - body.y) / height : 0,
+      angle: body.angle,
+    });
+
+    const restoreBody = (entry) => {
+      const dimensions = bodyDimensions(entry);
+      const x = clamp(entry.x * width, dimensions.radius, width - dimensions.radius);
+      return {
+        ...entry,
+        ...dimensions,
+        x,
+        y: groundAt(x) - dimensions.radius - entry.elevation * height,
+        state: "settled",
+        restitution: entry.asset.bounce,
+        vx: 0,
+        vy: 0,
+        angularVelocity: 0,
+        appearedAt: 0,
+      };
+    };
+
     const archiveBody = (body) => {
-      hasArchivedBodies = true;
-      archiveContext.save();
-      archiveContext.translate(body.x, body.y);
-      archiveContext.rotate(body.angle);
-      archiveContext.globalAlpha = 0.97;
-      archiveContext.shadowColor = "rgba(43, 32, 20, 0.17)";
-      archiveContext.shadowBlur = Math.max(3, body.radius * 0.18);
-      archiveContext.shadowOffsetY = Math.max(2, body.radius * 0.1);
-      archiveContext.drawImage(body.asset.image, -body.drawWidth / 2, -body.drawHeight / 2, body.drawWidth, body.drawHeight);
-      archiveContext.restore();
+      archived.push(recordBody(body));
+      paintBody(archiveContext, body);
+    };
+
+    const saveVisit = () => {
+      if (!restored) return;
+      const landed = bodies.filter(({ state }) => state !== "waiting").map(recordBody);
+      const serialize = ({ asset, baseSize, x, elevation, angle }) => [asset.src, baseSize, x, elevation, angle];
+      try {
+        sessionStorage.setItem(visitStorageKey, JSON.stringify([archived.map(serialize), landed.map(serialize)]));
+      } catch {
+        // The in-memory canvas still persists during page navigation if storage is unavailable.
+      }
+    };
+
+    const restoreVisit = () => {
+      restored = true;
+      try {
+        const [savedArchive, savedBodies] = JSON.parse(sessionStorage.getItem(visitStorageKey) ?? "[[],[]]");
+        const load = ([src, baseSize, x, elevation, angle]) => {
+          const asset = assets.find((candidate) => candidate.src === src);
+          return asset ? [{ asset, baseSize, x, elevation, angle }] : [];
+        };
+        archived.push(...savedArchive.flatMap(load));
+        for (const body of archived) paintBody(archiveContext, restoreBody(body));
+        bodies.push(...savedBodies.flatMap(load).map(restoreBody));
+      } catch {
+        // Ignore unavailable or invalid session storage.
+      }
     };
 
     const bodyAtPointer = (event) => {
@@ -402,12 +488,16 @@ export function CoverDecorations() {
         body.state = "settled";
       }
       canvas.style.cursor = "default";
+      if (!spawnTimer) {
+        nextSpawnAt = performance.now() + randomBetween(2400, 4100);
+        scheduleSpawn();
+      }
       scheduleFrame();
     };
 
     const frame = (time) => {
       frameId = 0;
-      if (disposed || !isVisible) return;
+      if (disposed) return;
       const delta = Math.min(0.05, Math.max(0, (time - previousTime) / 1000));
       previousTime = time;
 
@@ -419,14 +509,14 @@ export function CoverDecorations() {
         accumulator -= fixedStep;
         steps += 1;
       }
-      draw(time);
-      if (bodies.some((body) => body.state === "falling" || time - body.appearedAt < 360)) {
+      if (isVisible) draw(time);
+      if (bodies.some((body) => body.state === "falling" || (isVisible && time - body.appearedAt < 360))) {
         frameId = window.requestAnimationFrame(frame);
       }
     };
 
     const scheduleFrame = () => {
-      if (frameId || !isVisible) return;
+      if (frameId || (!isVisible && !bodies.some((body) => body.state === "falling"))) return;
       previousTime = performance.now();
       accumulator = 0;
       frameId = window.requestAnimationFrame(frame);
@@ -434,48 +524,55 @@ export function CoverDecorations() {
 
     const scheduleSpawn = () => {
       window.clearTimeout(spawnTimer);
-      if (!isVisible || !assets.length) return;
+      spawnTimer = 0;
+      if (!restored) return;
+      const waitingLimit = width < 560 ? 14 : 22;
+      let waitingCount = bodies.filter((body) => body.state === "waiting").length;
+      const now = performance.now();
+
+      // Catch up when the browser throttles background tabs. Keep attempts bounded.
+      for (let attempt = 0; attempt < waitingLimit && waitingCount < waitingLimit && nextSpawnAt <= now; attempt += 1) {
+        if (spawnWaitingBody(!isVisible || now - nextSpawnAt >= 360)) waitingCount += 1;
+        nextSpawnAt += randomBetween(2400, 4100);
+      }
+      if (waitingCount >= waitingLimit) return;
+      if (nextSpawnAt <= now) nextSpawnAt = now + randomBetween(2400, 4100);
       spawnTimer = window.setTimeout(() => {
-        const waitingLimit = width < 560 ? 14 : 22;
-        const performanceLimit = width < 560 ? 72 : 120;
-        if (bodies.filter((body) => body.state === "waiting").length < waitingLimit) {
-          if (bodies.length >= performanceLimit) {
-            const oldestSettled = bodies.findIndex((body) => body.state === "settled");
-            if (oldestSettled >= 0) {
-              archiveBody(bodies[oldestSettled]);
-              bodies.splice(oldestSettled, 1);
-            }
-          }
-          spawnWaitingBody();
-          scheduleFrame();
-        }
         scheduleSpawn();
-      }, randomBetween(2400, 4100));
+        scheduleFrame();
+      }, nextSpawnAt - now);
     };
 
-    const resizeObserver = new ResizeObserver(resize);
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
-      window.cancelAnimationFrame(frameId);
-      frameId = 0;
+    const prepare = () => {
+      resize();
+      if (!assets.length || width <= 1 || height <= 1) return;
+      if (!restored) {
+        restoreVisit();
+        const openingCount = width < 560 ? 10 : 16;
+        for (let i = 0; i < openingCount; i += 1) spawnWaitingBody(true);
+      }
       scheduleFrame();
       scheduleSpawn();
-    }, { threshold: 0.02 });
+    };
+
+    const resizeObserver = new ResizeObserver(prepare);
+    const visibilityObserver = new IntersectionObserver(([entry]) => {
+      isVisible = entry.isIntersecting && entry.intersectionRatio >= 0.12;
+      if (isVisible) prepare();
+    }, { threshold: 0.12 });
     resizeObserver.observe(canvas);
     visibilityObserver.observe(canvas);
     canvas.addEventListener("pointermove", handlePointerMove);
     canvas.addEventListener("pointerleave", handlePointerLeave);
     canvas.addEventListener("click", handleClick);
+    window.addEventListener("pagehide", saveVisit);
+    document.addEventListener("visibilitychange", prepare);
     resize();
 
     loadAssets().then((loadedAssets) => {
       if (disposed) return;
       assets = loadedAssets;
-      for (let i = 0; i < (width < 560 ? 6 : 9); i += 1) spawnWaitingBody();
-      scheduleFrame();
-      scheduleSpawn();
-    }).catch(() => {
-      // The decorative layer is optional; the portfolio stays usable if an asset fails.
+      prepare();
     });
 
     return () => {
@@ -485,6 +582,8 @@ export function CoverDecorations() {
       canvas.removeEventListener("pointermove", handlePointerMove);
       canvas.removeEventListener("pointerleave", handlePointerLeave);
       canvas.removeEventListener("click", handleClick);
+      window.removeEventListener("pagehide", saveVisit);
+      document.removeEventListener("visibilitychange", prepare);
       window.clearTimeout(spawnTimer);
       window.cancelAnimationFrame(frameId);
     };

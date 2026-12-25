@@ -80,6 +80,9 @@ img { display: block; max-width: 100%; }
 .cover { position: relative; min-height: 100svh; overflow: hidden; background: #d4d8d8; }
 .cover-visual { position: absolute; inset: 0; overflow: hidden; }
 .cover-background { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 52%; filter: blur(0.45px); }
+@media (min-width: 901px) and (min-aspect-ratio: 1/1) {
+  .cover-background { object-position: 50% 57%; }
+}
 .cover::after { content: ""; position: absolute; z-index: 1; inset: 0; background: rgb(255 255 255 / 5%); pointer-events: none; }
 .cover-copy { position: absolute; z-index: 4; top: 57%; left: 50%; display: grid; place-items: center; width: max-content; max-width: 80%; min-height: 62px; padding: 0 10px; border: 0; color: var(--ink); background: transparent; text-align: center; transform: translate(-50%, -50%); cursor: pointer; }
 .cover-copy:focus-visible { outline: 1px solid currentColor; outline-offset: 10px; }
