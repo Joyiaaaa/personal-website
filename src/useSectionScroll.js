@@ -2,8 +2,9 @@ import { useLayoutEffect } from "react";
 
 export const desktopScrollQuery = "(hover: hover) and (pointer: fine)";
 const sectionIds = ["cover", "about", "works", "exhibition"];
-const gesturePause = 180;
-const wheelThreshold = 18;
+const gesturePause = 135;
+const wheelThreshold = 6;
+const repeatDelay = 240;
 
 export function useSectionScroll(enabled) {
   useLayoutEffect(() => {
@@ -13,6 +14,9 @@ export function useSectionScroll(enabled) {
     const desktop = window.matchMedia(desktopScrollQuery);
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let lastWheel = -Infinity;
+    let lastTurn = -Infinity;
+    let lastMagnitude = 0;
+    let direction = 0;
     let distance = 0;
     let handled = false;
 
@@ -23,14 +27,25 @@ export function useSectionScroll(enabled) {
 
     const onWheel = (event) => {
       if (!desktop.matches || event.defaultPrevented || event.ctrlKey || event.shiftKey) return;
-      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+      const vertical = Math.abs(event.deltaY);
+      const horizontal = Math.abs(event.deltaX);
+      const onExhibitionStrip = event.target instanceof Element && event.target.closest(".exhibition-track");
+      if (!vertical || vertical <= horizontal * (onExhibitionStrip ? 1 : 0.85)) return;
 
       const now = performance.now();
-      if (now - lastWheel > gesturePause) {
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
+      const magnitude = vertical * unit;
+      const nextDirection = Math.sign(event.deltaY);
+      // A new swipe can interrupt the previous swipe's decaying momentum.
+      const newImpulse = handled && now - lastTurn >= repeatDelay
+        && magnitude >= wheelThreshold && (nextDirection !== direction || lastMagnitude <= wheelThreshold / 2);
+      if (now - lastWheel > gesturePause || newImpulse || (!handled && nextDirection !== direction)) {
         distance = 0;
         handled = false;
+        direction = nextDirection;
       }
       lastWheel = now;
+      lastMagnitude = magnitude;
 
       if (handled) {
         event.preventDefault();
@@ -52,11 +67,11 @@ export function useSectionScroll(enabled) {
       if (!next) return;
 
       event.preventDefault();
-      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
-      distance += event.deltaY * unit;
-      if (Math.abs(distance) < wheelThreshold) return;
+      distance += magnitude;
+      if (distance < wheelThreshold) return;
 
       handled = true;
+      lastTurn = now;
       next.scrollIntoView({ block: "start", behavior: reducedMotion.matches ? "instant" : "smooth" });
     };
 

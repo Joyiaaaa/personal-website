@@ -71,16 +71,19 @@ export function App() {
         <div hidden={inExhibition}>
         <section className="cover" id="cover" aria-labelledby="cover-title">
           <div className="cover-visual" aria-hidden="true">
-            <img
-              className="cover-background"
-              src="/photos/cover-algarve-1440.webp"
-              srcSet="/photos/cover-algarve-800.webp 800w, /photos/cover-algarve-1440.webp 1440w, /photos/cover-algarve-2230.webp 2230w"
-              sizes="(max-aspect-ratio: 3/4) 75svh, 100vw"
-              width="2230"
-              height="2974"
-              fetchPriority="high"
-              alt=""
-            />
+            <picture>
+              <source media="(min-width: 1100px)" srcSet="/photos/cover-algarve-full.webp" />
+              <img
+                className="cover-background"
+                src="/photos/cover-algarve-1440.webp"
+                srcSet="/photos/cover-algarve-800.webp 800w, /photos/cover-algarve-1440.webp 1440w, /photos/cover-algarve-full.webp 2230w"
+                sizes="(max-aspect-ratio: 3/4) 75svh, 100vw"
+                width="2230"
+                height="2974"
+                fetchPriority="high"
+                alt=""
+              />
+            </picture>
           </div>
           <CoverDecorations />
           <button
