@@ -16,11 +16,9 @@ export function Lightbox({ works, activeIndex, onClose, onStep, locale }) {
         onStep(event.key === "ArrowRight" ? 1 : -1);
       }
     };
-    document.body.classList.add("lightbox-open");
     dialogRef.current.focus({ preventScroll: true });
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      document.body.classList.remove("lightbox-open");
       window.removeEventListener("keydown", onKeyDown);
       opener?.focus({ preventScroll: true });
     };

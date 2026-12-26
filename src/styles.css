@@ -20,7 +20,6 @@ html { scroll-behavior: smooth; }
 html.section-paging { scroll-snap-type: y mandatory; }
 .section-paging :is(#cover, #about, #works, #exhibition) { scroll-snap-align: start; scroll-snap-stop: always; }
 body { margin: 0; min-height: 100vh; overflow-x: hidden; background: var(--paper); -webkit-font-smoothing: antialiased; }
-body.lightbox-open { overflow: hidden; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; }
 img { display: block; max-width: 100%; }
@@ -129,9 +128,9 @@ img { display: block; max-width: 100%; }
   .random-image { max-width: min(100%, 46vw, 640px); max-height: min(680px, 66svh); }
 }
 .archive-hint { margin: 0; color: var(--muted); font-size: 9px; letter-spacing: 0.15em; text-align: center; }
-.lightbox { position: fixed; z-index: 50; inset: 0; display: grid; grid-template-rows: 44px minmax(0, 1fr) auto; overflow: hidden; padding: 6px clamp(12px, 3vw, 44px); background: #fff; color: var(--ink); }
+.lightbox { position: fixed; z-index: 50; inset: 0; display: grid; grid-template-rows: 44px minmax(0, 1fr) auto; overflow: hidden; overscroll-behavior: none; padding: 6px clamp(12px, 3vw, 44px); background: #fff; color: var(--ink); }
 .lightbox:focus { outline: none; }
-.lightbox-content { grid-row: 2; display: grid; justify-items: center; align-content: safe center; min-height: 0; overflow: auto; padding: 8px 4vw; }
+.lightbox-content { grid-row: 2; display: grid; justify-items: center; align-content: safe center; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 8px 4vw; }
 .lightbox figure {
   --photo-height: min(78dvh, calc(100dvh - 118px));
   --photo-width: min(980px, calc(var(--photo-height) * var(--photo-ratio)));

@@ -28,9 +28,11 @@ export function useSectionScroll(enabled) {
 
     const onWheel = (event) => {
       if (!desktop.matches || event.defaultPrevented || event.ctrlKey || event.shiftKey) return;
+      const target = event.target instanceof Element ? event.target : null;
+      if (target?.closest(".lightbox")) return;
       const vertical = Math.abs(event.deltaY);
       const horizontal = Math.abs(event.deltaX);
-      const onExhibitionStrip = event.target instanceof Element && event.target.closest(".exhibition-track");
+      const onExhibitionStrip = target?.closest(".exhibition-track");
       if (!vertical || vertical <= horizontal * (onExhibitionStrip ? 1 : 0.85)) return;
 
       const now = performance.now();

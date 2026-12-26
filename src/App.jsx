@@ -16,7 +16,7 @@ export function App() {
   const isEnglish = locale === "en";
   const [section, exhibitionPage, indexReturnId] = hash.split("/");
   const inExhibition = section === "exhibition" && Boolean(exhibitionPage);
-  useSectionScroll(!inExhibition && activeWork === null);
+  useSectionScroll(!inExhibition);
 
   useEffect(() => {
     document.documentElement.lang = locale === "en" ? "en" : "zh-CN";
