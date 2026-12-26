@@ -46,6 +46,7 @@ export function CoverDecorations() {
     const archiveContext = archiveCanvas.getContext("2d", { alpha: true });
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const coarsePointer = window.matchMedia("(any-pointer: coarse)");
+    const touchScreen = window.matchMedia("(hover: none) and (pointer: coarse)");
     const title = canvas.parentElement.querySelector(".cover-copy");
     const enter = canvas.parentElement.querySelector(".cover-enter");
     const bodies = [];
@@ -72,7 +73,11 @@ export function CoverDecorations() {
     const bodyDimensions = ({ asset, baseSize }) => {
       const viewportScale = clamp(0.78 + width / 8500 + height / 9500, 0.87, 1.1);
       const maxSize = clamp(Math.min(width * 0.14, height * 0.22), 31, 72);
-      const size = clamp(baseSize * viewportScale, 24, maxSize);
+      const shortSide = Math.min(width, window.innerHeight);
+      const sizeLimit = touchScreen.matches && shortSide <= 540
+        ? Math.min(maxSize, clamp(shortSide * 0.112, 36, 50))
+        : maxSize;
+      const size = clamp(baseSize * viewportScale, 24, sizeLimit);
       const aspect = asset.image.naturalWidth / asset.image.naturalHeight;
       const radius = size * 0.43;
       return {

@@ -42,6 +42,7 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 - Keep compact contact icons in the top-right header and reveal the email or phone detail on click rather than displaying private contact data persistently.
 - Keep the about-page biography grounded in concrete project experience: lead with the Brera 250th-anniversary immersive imaging project and gallery work, then introduce generative AI as a supporting extension of the workflow.
 - Crop the supplied portrait so the subject sits slightly above center, with less empty sky above the head.
+- On phones, center the About portrait with equal side margins. Scale down the largest cover keepsakes with the screen's short edge while retaining generous touch targets.
 - The required main scroll is: immersive cover, one concise personal introduction, interactive photography archive, and horizontal exhibition.
 - On desktop, a vertical wheel gesture advances or reverses one section and aligns it to the viewport. Preserve free scrolling on touch screens and inside the exhibition index. Keep the exhibition strip horizontally scrollable via sideways gestures or Shift-wheel on desktop.
 - While the exhibition fills the desktop viewport, a mouse in the left or right third of the viewport scrolls the photo strip toward that side, including over the surrounding white space. Speed increases toward the outer edge. Stop in the middle third and on pointer press. Keep touch scrolling and reduced-motion behavior.
