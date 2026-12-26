@@ -125,6 +125,9 @@ img { display: block; max-width: 100%; }
 .random-work:disabled { visibility: hidden; }
 .random-work:focus-visible { outline: 1px solid var(--red); outline-offset: 14px; }
 .random-image { width: auto; max-width: min(100%, 46vw, 560px); height: auto; max-height: min(620px, max(120px, calc(100svh - var(--header-height) - 126px))); object-fit: contain; box-shadow: 0 14px 36px rgb(0 0 0 / 8%); pointer-events: none; }
+@media (min-width: 1200px) and (min-height: 900px) {
+  .random-image { max-width: min(100%, 46vw, 640px); max-height: min(680px, 66svh); }
+}
 .archive-hint { margin: 0; color: var(--muted); font-size: 9px; letter-spacing: 0.15em; text-align: center; }
 .lightbox { position: fixed; z-index: 50; inset: 0; display: grid; grid-template-rows: 44px minmax(0, 1fr) auto; overflow: hidden; padding: 6px clamp(12px, 3vw, 44px); background: #fff; color: var(--ink); }
 .lightbox:focus { outline: none; }

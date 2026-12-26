@@ -38,8 +38,8 @@
 .exhibition-track .exhibition-thumb { width: min(calc(var(--print-height) * var(--photo-ratio)), 76vw, 820px); }
 .exhibition-thumb[aria-current] { outline: 1px solid var(--red); outline-offset: 5px; }
 
-.exhibition-index { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: clamp(15px, 2.4vw, 38px); margin: 0 0 30px; min-width: 0; }
-.exhibition-index .exhibition-thumb { justify-self: center; width: min(100%, calc(clamp(210px, 16vw, 260px) * var(--photo-ratio))); scroll-margin-top: calc(var(--header-height) + 24px); }
+.exhibition-index { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; gap: clamp(17px, 3.2vw, 44px); margin: 0 0 30px; min-width: 0; }
+.exhibition-index .exhibition-thumb { justify-self: center; width: min(100%, calc(210px * var(--photo-ratio))); scroll-margin-top: calc(var(--header-height) + 24px); }
 
 .exhibition-viewer {
   display: grid;
@@ -57,7 +57,6 @@
 .exhibition--index .exhibition-back { margin-inline-start: var(--exhibition-gutter); }
 .exhibition-viewer--index .exhibition-modes a:first-child { padding-inline-start: 0; }
 .exhibition-viewer--index .exhibition-note { position: sticky; top: calc(var(--header-height) + 26px); align-self: start; }
-.exhibition-viewer--index { grid-template-columns: clamp(110px, 12.5vw, 216px) minmax(0, 1fr); column-gap: clamp(20px, 3.7vw, 64px); }
 .exhibition-caption { max-width: 28ch; margin: 0 0 14px; font-family: Georgia, "Songti SC", "Noto Serif CJK SC", serif; font-size: clamp(18px, 1.65vw, 28px); font-weight: 400; line-height: 1.55; text-wrap: pretty; }
 .exhibition-caption[lang="zh-CN"] { font-size: clamp(15px, 1.3vw, 22px); }
 .exhibition-caption[lang="en"] { font-style: italic; }
@@ -91,12 +90,6 @@
 
 @media (max-width: 850px) {
   .exhibition-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-@media (min-width: 601px) {
-  .exhibition-viewer--index { column-gap: clamp(24px, 5.5vw, 98px); margin-inline-end: clamp(20px, 5vw, 84px); }
-  .exhibition-index { justify-self: center; width: 90%; }
-  .exhibition-index .exhibition-thumb { width: min(100%, calc(clamp(194px, 13vw, 218px) * var(--photo-ratio))); }
 }
 
 @media (max-width: 600px) {
