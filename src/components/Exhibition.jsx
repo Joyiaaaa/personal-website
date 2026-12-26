@@ -112,7 +112,6 @@ function ExhibitionRail({ isEnglish, visible }) {
   const trackRef = useRef(null);
   const stripRef = useRef(null);
   const openingPhotoRef = useRef(null);
-  const scrollFraction = useRef(null);
 
   useLayoutEffect(() => {
     if (!visible) return undefined;
@@ -121,25 +120,26 @@ function ExhibitionRail({ isEnglish, visible }) {
     const desktop = window.matchMedia(desktopScrollQuery);
     const detachEdgeScroll = attachEdgeScroll(track, desktop);
     let length = 0;
-    const measure = () => {
-      const nextLength = strip.getBoundingClientRect().width;
-      if (!nextLength || nextLength === length) return;
-      length = nextLength;
-      if (scrollFraction.current !== null) {
-        track.scrollLeft = length * (1 + scrollFraction.current);
-        return;
-      }
+    let width = 0;
+    const centerOpeningPhoto = () => {
       const photo = openingPhotoRef.current?.getBoundingClientRect();
       const viewport = track.getBoundingClientRect();
       track.scrollLeft = photo
-        ? track.scrollLeft + (photo.left - viewport.left) + (photo.width - track.clientWidth) / 2
+        ? track.scrollLeft + (photo.left - viewport.left) + (photo.width - width) / 2
         : length;
+    };
+    const measure = () => {
+      const nextLength = strip.getBoundingClientRect().width;
+      const nextWidth = track.clientWidth;
+      if (!nextLength || !nextWidth || (nextLength === length && nextWidth === width)) return;
+      length = nextLength;
+      width = nextWidth;
+      centerOpeningPhoto();
     };
     const keepInRange = () => {
       if (!length || !track.clientWidth) return;
       const position = track.scrollLeft;
       const offset = wrap(position, length);
-      scrollFraction.current = offset / length;
       if (position < length * 0.5 || position > length * 2.5 - track.clientWidth) {
         track.scrollLeft = length + offset;
       }
@@ -153,12 +153,19 @@ function ExhibitionRail({ isEnglish, visible }) {
     };
     const resize = new ResizeObserver(measure);
     resize.observe(strip);
+    resize.observe(track);
+    // Recenter when the visitor scrolls back into the exhibition from another section.
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio >= 0.9 && width) centerOpeningPhoto();
+    }, { threshold: 0.9 });
+    visibility.observe(track);
     track.addEventListener("scroll", keepInRange, { passive: true });
     track.addEventListener("wheel", steerWheel, { passive: false });
     measure();
     return () => {
       detachEdgeScroll();
       resize.disconnect();
+      visibility.disconnect();
       track.removeEventListener("scroll", keepInRange);
       track.removeEventListener("wheel", steerWheel);
     };
