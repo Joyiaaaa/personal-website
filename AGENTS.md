@@ -17,7 +17,7 @@ Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts
 - Use small, asymmetrically placed photographs rather than a dense uniform grid.
 - Add only restrained, original hand-drawn marks and small vermilion-red type accents.
 - Preserve source photography aspect ratios and let each image breathe.
-- Keep the cover full-bleed with a faint white overlay and very light soft focus. Match the photo resolution to the viewport and screen density. Keep the small centered sans-serif name.
+- Keep the cover full-bleed with a faint white overlay and the source photo's natural softness. Avoid a CSS blur on the cover image. Match the photo resolution to the viewport and screen density. Keep the small centered sans-serif name.
 - Use a white navigation background at 85% opacity over the cover so the photograph's color shows through. Keep the navigation type, icons, and layout intact.
 - Frame the two beach walkers slightly higher on wide screens. Show a scattered set of keepsakes as soon as the cover is ready, and leave room between waiting patterns even after resizing. Keep clicked objects for the current tab visit, including when leaving the cover, opening a gallery view, or reloading the same tab.
 - Continue spawning keepsakes at the usual pace while the visitor browses other sections of the site. Pause cover redraws when offscreen and replenish waiting spots up to their normal limit.

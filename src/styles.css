@@ -82,7 +82,7 @@ img { display: block; max-width: 100%; }
 
 .cover { position: relative; min-height: 100svh; overflow: hidden; background: #d4d8d8; }
 .cover-visual { position: absolute; inset: 0; overflow: hidden; }
-.cover-background { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 52%; filter: blur(0.22px); }
+.cover-background { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 52%; }
 @media (min-width: 901px) and (min-aspect-ratio: 1/1) {
   .cover-background { object-position: 50% 57%; }
 }
