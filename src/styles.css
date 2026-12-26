@@ -150,7 +150,7 @@ img { display: block; max-width: 100%; }
 .lightbox figcaption p { margin: 22px 0; font-family: "Times New Roman", "Songti SC", "Noto Serif CJK SC", serif; font-size: 20px; font-style: italic; font-weight: 400; line-height: 1.65; }
 .lightbox figcaption p[lang="zh-CN"] { width: fit-content; max-width: 100%; font-style: normal; line-break: strict; text-wrap: balance; }
 .lightbox figcaption p[lang="zh-CN"],
-.exhibition-caption[lang="zh-CN"] { font-family: "PingFang SC", var(--sans); font-weight: 300; }
+.exhibition-caption[lang="zh-CN"] { font-family: "Hiragino Sans GB", "Hiragino Sans GB W3", var(--sans); font-weight: 400; }
 .lightbox-actions button { min-width: 44px; min-height: 44px; padding: 8px; border: 0; color: var(--ink); background: transparent; cursor: pointer; font-size: 10px; letter-spacing: 0.12em; }
 .lightbox-actions { grid-row: 3; display: flex; gap: 20px; }
 .lightbox button:hover,
@@ -187,13 +187,14 @@ img { display: block; max-width: 100%; }
 
 @media (min-width: 901px) {
   .lightbox .lightbox-portrait {
-    --side-space: calc(var(--caption-width) + var(--photo-gap));
-    grid-template-columns: minmax(0, 1fr) min(var(--photo-width), calc(100% - 2 * var(--side-space))) minmax(0, 1fr);
+    --portrait-gap: clamp(var(--photo-gap), calc(32vw - 240px), 205px);
+    --portrait-caption-space: calc(var(--caption-width) + var(--portrait-gap));
+    grid-template-columns: minmax(0, 1fr) min(var(--photo-width), calc(100% - var(--portrait-caption-space))) minmax(var(--portrait-caption-space), 2fr);
     gap: 0;
     width: 100%;
   }
   .lightbox .lightbox-portrait img { grid-column: 2; }
-  .lightbox .lightbox-portrait figcaption { grid-column: 3; width: var(--caption-width); margin-left: var(--photo-gap); }
+  .lightbox .lightbox-portrait figcaption { grid-column: 3; width: var(--caption-width); margin-left: var(--portrait-gap); }
 }
 
 @media (max-width: 900px) {
